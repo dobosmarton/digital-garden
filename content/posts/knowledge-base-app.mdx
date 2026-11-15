@@ -44,7 +44,7 @@ You also need an [OpenAI account to generate an API key](https://platform.openai
 
 # Running the project
 
-This is a local setup so I added a docker-compose file to run the necessary components locally. The project uses Minio to store the uploaded files and [ChromaDB](https://www.trychroma.com/) to store embeddings and indexes. For ChromaDB we use server mode, enabling us to communicate with the DB via HTTP requests.
+This is a local setup so I added a docker-compose file to run the necessary components locally. The project uses Minio to store the uploaded files and [ChromaDB](https://www.trychroma.com/) to store embeddings and indexes. For ChromaDB we use server mode, so we can communicate with the DB via HTTP requests.
 
 ChromaDB is exposed on port 8000, Minio uses ports 9000 and 9001 and creates a `datasource` bucket on start. Both services have a persistent volume, so the data survives container restarts.
 
@@ -180,11 +180,11 @@ The document index is a VectorStoreIndex from [LlamaIndex](https://docs.llamaind
 
 > Vector Stores are a key component of retrieval-augmented generation (RAG) and so you will end up using them in nearly every application you make using LlamaIndex, either directly or indirectly.
 
-This is the heart of our AI application. We add the uploaded file data to the index and we use it to retrieve the answers to the questions coming from the conversation requests.
+The index is the main part of our AI application. We add the uploaded file data to it and we use it to retrieve the answers to the questions coming from the conversation requests.
 
-## Document and Vector stores
+## Document and vector stores
 
-Our two types of data stores serve different needs. When you upload a file, we store it immediately in Minio. This ensures that if we later need to rebuild the index from scratch, we have all the necessary resources. Minio is an S3-compatible document store, which means if you want to deploy the application to the cloud, you can easily switch from Minio to S3.
+We use two types of data stores. When you upload a file, we store it immediately in Minio, so if we later need to rebuild the index from scratch, we have all the necessary resources. Minio is an S3-compatible document store, which means if you want to deploy the application to the cloud, you can easily switch from Minio to S3.
 
 ```python showLineNumbers title="document_store.py"
 client = Minio(
@@ -219,7 +219,7 @@ def upload_file(file: UploadFile, object_name: str) -> ObjectWriteResult:
         return f"Error uploading file: {e}"
 ```
 
-Transforming the text files to embedding vectors is a key part of a RAG application. We store these vectors in ChromaDB, an open-source vector database.
+In a RAG application, the text of the documents is transformed into embedding vectors. We store these vectors in ChromaDB, an open-source vector database.
 
 The app talks to ChromaDB over HTTP (`chromadb.HttpClient`) and keeps every document in one `documents` collection. The vector store is created once and reused as a singleton.
 

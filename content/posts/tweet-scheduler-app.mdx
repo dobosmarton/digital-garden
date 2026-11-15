@@ -119,7 +119,7 @@ Ideally, you don't want to expose your tokens and keys, even if you use a privat
 TRIGGER_SECRET_KEY=***
 ```
 
-### Data Storage
+### Data storage
 
 Trigger.dev provides a platform and toolset to schedule tasks and run scheduled tasks at the right time. However, it does not have a direct interface to pass payload information to the scheduled job. In our case, we need a storage layer to store payload information about the tweet we scheduled, for example, the keywords that we want to use in the tweet. The tweet text will be generated from the keywords. If you want to schedule tweets with written text, you should store the tweet text message instead.
 
@@ -445,7 +445,7 @@ export default function Home() {
 }
 ```
 
-The Twitter login component is a separate, simple component. The interesting part is the from action that we use here. Server action is a relatively new [React feature](https://react.dev/reference/rsc/server-actions#form-actions-with-server-actions) that we can use with Next.js. It ensures the function will be executed only on the server side, so you can use database operations, or server-only codes in this function. In our case, it makes the code simpler, because we don't need to create API routes for the login but we can use the server function directly from here.
+The Twitter login component is a separate, simple component. The interesting part is the form action that we use here. Server action is a relatively new [React feature](https://react.dev/reference/rsc/server-actions#form-actions-with-server-actions) that we can use with Next.js. It ensures the function will be executed only on the server side, so you can use database operations, or server-only codes in this function. In our case, it makes the code simpler, because we don't need to create API routes for the login but we can use the server function directly from here.
 
 ```bash
 npx shadcn-ui@latest add button
@@ -477,7 +477,7 @@ export const TwitterLogin = () => {
 };
 ```
 
-Twitter login redirect the user to a callback route that you can configure on the X Developer portal. If you followed the instructions above, the route is the `/callback` path. Let's define the functionality of this route. It parses the redirect URL, then requests an access token for the visitor, and finally, saves the token to http-only cooke. Next.js header lib provides useful and simple functions to [operate with the cookies](https://nextjs.org/docs/app/api-reference/functions/cookies). After having the access token and saving it successfully to a cookie, we redirect the user to the dashboard page.
+Twitter login redirect the user to a callback route that you can configure on the X Developer portal. If you followed the instructions above, the route is the `/callback` path. Let's define the functionality of this route. It parses the redirect URL, then requests an access token for the visitor, and finally, saves the token to http-only cookie. Next.js header lib provides useful and simple functions to [operate with the cookies](https://nextjs.org/docs/app/api-reference/functions/cookies). After having the access token and saving it successfully to a cookie, we redirect the user to the dashboard page.
 
 ```ts showLineNumbers title="app/callback/route.ts"
 import { cookies } from "next/headers";
@@ -874,7 +874,7 @@ export const deleteToken = async (userId: string) => client.del(`token:${userId}
 ...
 ```
 
-#### Scheduling Tweets
+#### Scheduling tweets
 
 In the schedule function, we first validate the time input field and convert it into a valid cron string. If the input variable doesn't match the schema, the Zod parse method throws an error, and we don't create or schedule the tweet. If the validation succeeds, we save the tweet to the database and schedule the cron. Note, creating the tweet in the database and scheduling the task don't run in a transaction. If scheduling fails, the tweet won't be removed from the database. Making this process transactional is beyond the scope of this article, but for a production-ready application, it would be advisable to put effort into this area.
 

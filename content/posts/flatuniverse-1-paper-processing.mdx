@@ -30,13 +30,13 @@ series:
   title: "Building the Flatuniverse app"
 ---
 
-Over the past few months, I've developed an app that makes research papers more understandable for humans: [https://www.flatuniverse.app/](https://www.flatuniverse.app/). The app processes research papers and uses powerful search tools and AI to help users discover relevant papers. In this article, I'll explain the process that prepares papers for the app. Since the app is open source, you can explore additional details and components not covered here.
+Over the past few months, I've developed an app that makes research papers more understandable for humans: [https://www.flatuniverse.app/](https://www.flatuniverse.app/). The app processes research papers and uses semantic search and AI to help users find relevant papers. In this article, I'll explain the process that prepares papers for the app. Since the app is open source, you can explore additional details and components not covered here.
 
 **You can find the code repo [here](https://github.com/dobosmarton/flatuniverse-app).**
 
 # Overview
 
-Importing and processing research papers follows an asynchronous flow triggered by a cron job. The steps, from the scheduling to the data storage:
+Importing and processing research papers follows an asynchronous flow triggered by a cron job. These are the steps, from the scheduling to the data storage:
 
 1. A scheduler initiates the process at regular intervals
 2. Fetch the XML formatted article metadata
@@ -61,7 +61,7 @@ Once complete, we have both the research paper metadata in our database and the 
   <figcaption>The article processing workflow</figcaption>
 </figure>
 
-The tools behind it:
+The app uses the following tools:
 
 - [**Next.js**](https://nextjs.org/): the web app, and the API route that receives Sequin's webhook.
 - [**Trigger.dev**](https://trigger.dev/): runs the 6-hourly cron job and the background tasks (metadata sync, PDF processing, embedding generation).
@@ -129,7 +129,7 @@ The app uses two databases: Neon for the paper metadata and Pinecone for the emb
 
 ## Neon
 
-Neon is a serverless Postgres database. It stores the metadata of the research papers, such as titles, authors, categories, publication dates, and abstracts. New rows in this database are what start the AI processing (see [Sequin change data capture](#sequin-change-data-capture)).
+Neon is a serverless Postgres database. It stores the metadata of the research papers, such as titles, authors, categories, publication dates, and abstracts. New rows in this database start the AI processing (see [Sequin change data capture](#sequin-change-data-capture)).
 
 ## Pinecone
 
@@ -162,7 +162,7 @@ export const addVectorsToIndex = async <T extends Metadata>(
   );
 ```
 
-# Generating Embeddings Using LlamaIndex and OpenAI
+# Generating embeddings using LlamaIndex and OpenAI
 
 LlamaIndex's `SentenceSplitter` cuts the PDF text into chunks of 1000 tokens with a 200 token overlap. OpenAI's `text-embedding-3-small` model turns each chunk into a vector, and the vectors are compared with cosine similarity. Each `TextNode` gets the paper metadata too, so it ends up in Pinecone next to the vector.
 
@@ -229,7 +229,7 @@ export const loadPDF = async (pdfPath: string, metadata: Metadata): Promise<Text
 
 # Asynchronous data processing
 
-The steps of processing research papers in the app run asynchronously, so resource-intensive tasks like PDF processing and embedding generation don't block the main application flow and can happen not only asynchronous but parallel. Two things coordinate these operations: trigger.dev tasks triggering each other, and Sequin's change stream.
+The steps of processing research papers in the app run asynchronously, so resource-intensive tasks like PDF processing and embedding generation don't block the main application flow and can happen not only asynchronous but parallel. These operations are coordinated by trigger.dev tasks that trigger each other and by Sequin's change stream.
 
 ## Trigger.dev task trigger
 
@@ -268,9 +268,9 @@ export const syncMetadata = task({
 
 Sequin watches the Neon database with change data capture (CDC). When article metadata is inserted or updated, Sequin calls a webhook in the Next.js app, so there is no need for periodic polling.
 
-### Example: Generating AI Content
+### Example: Generating AI content
 
-One of the main tasks in the application is generating AI content from research papers. The process first checks whether embeddings exist for a given article. If they don't, it triggers the generation of embeddings from the PDF. While a [trigger.dev](http://trigger.dev) task handles the actual generation, Sequin's database change stream initiates the AI content generation process. This approach ensures that metadata is saved to the Neon database first, allowing article pages to display new metadata even if AI content generation fails. Since Sequin persists the streamed events, failed AI generation attempts can be replayed at any time.
+One of the main tasks in the application is generating AI content from research papers. The process first checks whether embeddings exist for a given article. If they don't, it triggers the generation of embeddings from the PDF. While a [trigger.dev](http://trigger.dev) task handles the actual generation, Sequin's database change stream initiates the AI content generation process. This way the metadata is saved to the Neon database first, so article pages can display new metadata even if AI content generation fails. Since Sequin persists the streamed events, failed AI generation attempts can be replayed at any time.
 
 ```jsx
 /**
@@ -320,9 +320,9 @@ export const POST = handleMetadataChangeEvent;
 
 The endpoint checks the `SEQUIN_WEBHOOK_SECRET` in the `Authorization` header, and only `insert` events trigger the `generate-ai-content` task. Updates are ignored.
 
-# Error Handling and System Resilience
+# Error handling
 
-## Retry Mechanisms
+## Retry mechanisms
 
 Besides the request-level retry in the metadata fetch, whole tasks can be retried too. The PDF processing and embedding generation use trigger.dev's task-level retry for temporary failures in external service calls and network issues. In the example below, a task is retried up to 3 times with exponential backoff, starting from 30 seconds.
 
@@ -342,7 +342,7 @@ export const processDocument = task({
 });
 ```
 
-## Data Consistency
+## Data consistency
 
 The metadata sync triggers use an `idempotencyKey`, and Sequin persists the change events, so a failed AI content generation can be replayed later.
 

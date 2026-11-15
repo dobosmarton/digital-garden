@@ -47,7 +47,7 @@ I chose AoE2 for four specific reasons: it's complex enough to be a real test, d
 
 My ground rule was to not modify or inject anything to the AoE2 binary to control the game but to build an agent or agent swarm that controls the game from outside, like a real human would. The inputs are the visual representation of the game state, the map, the indicators on the map, the same things you would observe to build up the game state in your head.
 
-A quick note on terminology: AoE2 is a real-time strategy game, so the game clock never stops. But the agent has to act in discrete steps, so I impose an artificial "turn" on top of the real-time loop: a tick where the pipeline captures the screen, runs perception, and lets the LLM decide on actions. There is a small fixed delay between ticks (0.3s), but most of a turn is spent waiting for the LLM call. The game keeps running between turns, the agent only takes a sample of it every turn. In this series, "turn" always means one of these agent decision cycles, not a pause in the game.
+AoE2 is a real-time strategy game, so the game clock never stops. But the agent has to act in discrete steps, so I impose an artificial "turn" on top of the real-time loop: a tick where the pipeline captures the screen, runs perception, and lets the LLM decide on actions. There is a small fixed delay between ticks (0.3s), but most of a turn is spent waiting for the LLM call. The game keeps running between turns, the agent only takes a sample of it every turn. In this series, "turn" always means one of these agent decision cycles, not a pause in the game.
 
 Every turn, the agent receives a structured text representation of the game world: a list of detected entities (`sheep_0 at (450, 320)`, `town_center_0 at (512, 400)`, `villager_2 at (380, 290)`) plus cached resource readings. It uses that to decide what to do: gather food, queue a villager, build a lumber camp, respond to a threat.
 
@@ -69,7 +69,7 @@ The strategist reads the game UI (resources, population, current age) straight o
 
 The executor receives text only: the YOLO entity list, the strategist's goals, recent memory and game knowledge. It runs every turn. Routine turns resolve in a single fast structured-output call; combat and housing emergencies fall back to an agentic tool-use loop (up to 7 tool calls). A per-call `effort` setting (default `low`) keeps the common case quick.
 
-Both tiers run the same model, `claude-sonnet-4-6` (the executor started on Haiku and moved to Sonnet because it followed instructions more reliably). Both are text-only too: the strategist reads the HUD with local OCR, the executor reads the YOLO detections. The reason for the split is that setting goals is slow and needed only occasionally, while execution has to be fast and happens every turn, so each tier runs at its own pace.
+Both tiers run the same model, `claude-sonnet-4-6` (the executor started on Haiku and moved to Sonnet because it followed instructions more reliably). The reason for the split is that setting goals is slow and needed only occasionally, while execution has to be fast and happens every turn, so each tier runs at its own pace.
 
 <TierDiagram
   title="Two tiers, text only"

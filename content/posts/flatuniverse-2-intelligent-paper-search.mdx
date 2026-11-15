@@ -28,7 +28,7 @@ This article continues exploring the [Flatuniverse app](https://flatuniverse.app
 
 Flatuniverse chat feature allows the users to ask questions about research papers to understand the complex and academic theories faster. In this article, we will dig deeper into the applied technologies and solutions.
 
-What makes it different from a plain RAG chat is time: it notices when a question is about a period ("papers from last year") and filters by publication date.
+The main difference from a simple RAG chat is that it takes time into account. When a question is about a period, e.g. "papers from last year", the search is filtered by publication date.
 
 # Overview
 
@@ -36,7 +36,7 @@ The chat runs on OpenAI's GPT-4o mini. When a user asks a question, the system f
 
 ## RAG
 
-In our RAG (Retrieval-Augmented Generation) implementation, when a user asks a question about a research paper, the system first searches through our vector database to find the most relevant passages from the paper. These retrieved passages serve as context for the AI model, ensuring that its responses use the actual content of the paper rather than general knowledge.
+In our RAG (Retrieval-Augmented Generation) implementation, when a user asks a question about a research paper, the system first searches through our vector database to find the most relevant passages from the paper. These retrieved passages are the context for the AI model, so its responses are based on the actual content of the paper and not on general knowledge.
 
 If you are interested in learning more about RAG and how it works under the hood, I recommend checking out the [Pinecone documentation](https://www.pinecone.io/learn/retrieval-augmented-generation/) where you can find detailed explanations.
 
@@ -60,7 +60,7 @@ We use [OpenAI's](https://openai.com/) GPT-4o mini twice per question: once to c
 
 We use the [Vercel AI SDK](https://sdk.vercel.ai/) to send the responses from the AI model to the frontend in a streaming fashion.
 
-# Interacting with the Knowledge Base
+# Interacting with the knowledge base
 
 In this section we will review the process of retrieving the information and generating responses based on that context.
 
@@ -141,7 +141,7 @@ export const _analyzeTemporalQuery = async (query: string): Promise<TemporalQuer
 
 ## Find research papers based on the chat history and the temporal analysis
 
-The search uses the analysis result and the chat history. Two details from the code below: for time-based questions it fetches twice as many candidates (`topK × 2`), so the reranking step has something to choose from; and every search, temporal or not, is capped at today with a `timestamp ≤ now` filter.
+The search uses the analysis result and the chat history. For time-based questions it fetches twice as many candidates (`topK × 2`), so the reranking step has more papers to choose from. By default the search is limited to papers published until today with a `timestamp ≤ now` filter. If the analysis found a time frame, this filter is replaced with its start and end dates.
 
 ```typescript
 export const findRelevantDocuments = async (
@@ -206,7 +206,7 @@ export const findRelevantDocuments = async (
 
 The retrieved nodes are transformed into `DocumentSuggestion` objects, which carry the text together with metadata like the publication date and the similarity score.
 
-For temporal questions we then rerank. Each paper gets a recency score that decays exponentially with age, `e^(−age/365)`: a one-year-old paper scores 0.37. That score is blended with the similarity score using the weight from the analysis: `final = (1 − w) × similarity + w × recency`. Several chunks from the same paper collapse into one, and the top 5 remain.
+For temporal questions we then rerank. Each paper gets a recency score that decays exponentially with age, `e^(−age/365)`: a one-year-old paper scores 0.37. That score is blended with the similarity score using the weight from the analysis: `final = (1 − w) × similarity + w × recency`. If several chunks come from the same paper, only the best scoring one is kept, and the top 5 remain.
 
 ```typescript
 /**

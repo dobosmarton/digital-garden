@@ -47,13 +47,13 @@ And then there's the idea problem. Sometimes I get ideas during commutes, before
 
 I wanted a system where these short breaks move the projects forward, while I still make the decisions, wherever I am. I also wanted my ideas to go straight to the backlog, without any extra step.
 
-## No laptop required
+## Running on a VPS
 
 Now the entire system runs on a cheap VPS. The Telegram bot, the task board and the agent runner are all Dockerized and run 24/7 on the server.
 
-I don't need to keep my laptop open, or I don't need to buy an expensive Mac Mini. I don't need to SSH into anything to kick off work.
+I don't need to keep my laptop open or buy an expensive Mac Mini, and I don't have to SSH into anything to kick off work.
 
-If I have an idea for a feature at 11pm, I can create the task and let the agent explore the codebase and draft a plan overnight. When I wake up, the plan is waiting for my review in Telegram. No code gets written until I approve it.
+If I have an idea for a feature at 11pm, I can create the task and let the agent explore the codebase and draft a plan overnight. When I wake up, the plan is waiting for my review in Telegram, and no code gets written until I approve it.
 
 ## The Telegram bot
 
@@ -140,7 +140,7 @@ The workflow has five steps:
 2. I review on my phone. The plan shows up in Telegram. I read it while waiting for coffee and check whether the approach makes sense, whether it changes too much and whether it misses an edge case. A chat message is enough for this.
 3. I refine or approve. If the plan needs adjustment, I reply with feedback, for example "use the existing middleware instead of writing a new one" or "skip the migration, just add the column." The agent updates the plan based on my feedback. If the plan looks good, I approve and the agent moves to implementation.
 4. The agent implements. Now the agent writes code, runs tests, and creates a PR. If it hits a question mid-implementation ("should this error return 400 or 422?"), it asks via Telegram. I reply from my phone and the agent resumes.
-5. I review the PR. The task moves to "In Review." I usually do this on my laptop, but everything before this step happened on my phone.
+5. I review the PR. The task moves to "In Review," and I usually do this part on my laptop.
 
 <FlowSteps
   title="Who moves a task forward"
