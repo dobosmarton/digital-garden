@@ -1,21 +1,12 @@
-"use client";
+import * as React from "react";
 
-// Horizontal dot plot for MDX posts: one row per category, one dot per value, optional
-// line linking a row's dots (dumbbell). Several panels share the same rows and legend
-// and stack vertically. Props are plain data so MDX (a server component) can pass them.
-import { useEffect, useRef, useState } from "react";
-import {
-  CartesianGrid,
-  ReferenceLine,
-  ResponsiveContainer,
-  Scatter,
-  ScatterChart,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
-
+import { cn } from "@/lib/utils";
 import { ArtifactFrame } from "@/components/ui/artifact-frame";
+
+// Horizontal dot plot for MDX posts: one row per category, one dot per value, optional line
+// linking a row's dots (dumbbell). Several panels share the same rows and legend and stack
+// vertically. Server component: plain HTML and CSS, positioned in percent of the plot width,
+// so it ships no JavaScript and fits any screen without measuring it.
 
 type SeriesColor = "primary" | "secondary" | "neutral";
 
@@ -40,8 +31,10 @@ type Point = {
   row: string;
   value: number;
   series: string;
+  // The point's full description: its hover title and its screen-reader text.
   tip: string;
   label?: string;
+  // Left-side labels move above the dot on phones, where they'd run into the row label.
   labelSide?: "left" | "right";
   // Overrides the series shade for this point.
   shade?: Shade;
@@ -71,66 +64,13 @@ type DotPlotProps = {
   // Legend entries explaining what the light and dark shades mean, e.g. two seeds.
   shadeLegend?: { light: string; dark: string };
   caption?: string;
+  // The row-label column on wide screens. Phones cap it at a share of the chart width.
   labelWidth?: number;
 };
 
-const ROW_HEIGHT = 40;
-// Narrow screens: the label column shrinks to this share of the chart width, and rows get
-// taller so a label can wrap onto a third line.
-const NARROW_LABEL_SHARE = 0.36;
-const NARROW_ROW_HEIGHT = 52;
-
-// The chart's own width, so the label column can give way on phones instead of the chart
-// scrolling sideways. Null until measured (and on the server).
-function useWidth() {
-  const ref = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState<number | null>(null);
-  useEffect(() => {
-    const element = ref.current;
-    if (!element) return;
-    const observer = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width));
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
-  return [ref, width] as const;
-}
-
-// `compact`: the chart is squeezed (phones), so a left-side label goes above its dot instead,
-// where it can't run into the row label.
-type PlotPoint = Point & { fill: string; compact: boolean };
-
-type ShapeProps = { cx?: number; cy?: number; payload?: PlotPoint };
-
-function Dot({ cx, cy, payload }: ShapeProps) {
-  if (cx === undefined || cy === undefined || !payload) return <g />;
-  const side = payload.labelSide === "left" ? (payload.compact ? "above" : "left") : "right";
-  return (
-    <g>
-      <circle cx={cx} cy={cy} r={6} style={{ fill: payload.fill }} stroke="hsl(var(--background))" strokeWidth={2} />
-      {payload.label ? (
-        <text
-          x={side === "right" ? cx + 12 : side === "left" ? cx - 12 : cx}
-          y={side === "above" ? cy - 12 : cy}
-          dy={side === "above" ? 0 : "0.35em"}
-          textAnchor={side === "right" ? "start" : side === "left" ? "end" : "middle"}
-          fontSize={12}
-          fill="hsl(var(--muted-foreground))"
-          style={{ fontVariantNumeric: "tabular-nums" }}
-        >
-          {payload.label}
-        </text>
-      ) : null}
-    </g>
-  );
-}
-
-type TipProps = { active?: boolean; payload?: ReadonlyArray<{ payload?: PlotPoint }> };
-
-function Tip({ active, payload }: TipProps) {
-  const point = payload?.[0]?.payload;
-  if (!active || !point) return null;
-  return <div className="rounded bg-foreground px-2 py-1 text-xs font-medium text-background shadow">{point.tip}</div>;
-}
+// Tick labels closer than this (in percent of the plot width) to the previous shown one are
+// dropped, so they don't overlap: a wider gap on phones, where the plot is narrower.
+const MIN_TICK_GAP = { desktop: 10, phone: 22 };
 
 function formatTick(value: number, panel: Panel) {
   // Whole numbers get thousands separators: 4,225, not 4225.
@@ -139,98 +79,160 @@ function formatTick(value: number, panel: Panel) {
   return panel.unit ? `${tick} ${panel.unit}` : tick;
 }
 
-function PanelChart({
-  panel,
-  rows,
-  series,
-  labelWidth,
-  rowHeight,
-}: {
-  panel: Panel;
-  rows: string[];
-  series: Series[];
-  labelWidth: number;
-  rowHeight: number;
-}) {
-  const compact = rowHeight === NARROW_ROW_HEIGHT;
+// Where a value sits along the plot, in percent, clamped to the domain.
+function positionOf(value: number, panel: Panel) {
+  const [min, max] = panel.domain;
+  const share =
+    panel.scale === "log"
+      ? (Math.log(value) - Math.log(min)) / (Math.log(max) - Math.log(min))
+      : (value - min) / (max - min);
+  return Math.min(100, Math.max(0, share * 100));
+}
+
+// Which ticks keep their label, on wide screens and on phones.
+function visibleTicks(positions: number[], minGap: number) {
+  let last = -Infinity;
+  return positions.map((position) => {
+    if (position - last < minGap) return false;
+    last = position;
+    return true;
+  });
+}
+
+// A label centered on a position, kept inside the plot near either end.
+function edgeAlign(position: number) {
+  if (position < 15) return "translate-x-0";
+  if (position > 85) return "-translate-x-full";
+  return "-translate-x-1/2";
+}
+
+const at = (position: number) => ({ left: `${position}%` });
+
+function PanelChart({ panel, rows, series }: { panel: Panel; rows: string[]; series: Series[] }) {
   const seriesOf = new Map(series.map((s) => [s.key, s]));
-  const height = rows.length * rowHeight + 24 + (panel.reference ? 20 : 0) + (panel.axisLabel ? 24 : 0);
+  const tickPositions = panel.ticks.map((tick) => positionOf(tick, panel));
+  const showOnDesktop = visibleTicks(tickPositions, MIN_TICK_GAP.desktop);
+  const showOnPhone = visibleTicks(tickPositions, MIN_TICK_GAP.phone);
+  // Grid rows: the reference label (if any), one per data row, then the axis and its label.
+  const firstDataRow = panel.reference ? 2 : 1;
 
   return (
     <div>
-      {panel.title ? <p className="my-0! text-sm font-semibold text-foreground">{panel.title}</p> : null}
-      <div style={{ height }}>
-        <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 640, height }}>
-          <ScatterChart margin={{ top: panel.reference ? 22 : 6, right: 56, bottom: 0, left: 0 }}>
-            <CartesianGrid horizontal={false} syncWithTicks stroke="hsl(var(--border))" />
-            <XAxis
-              type="number"
-              dataKey="value"
-              scale={panel.scale ?? "linear"}
-              domain={panel.domain}
-              ticks={panel.ticks}
-              tickFormatter={(v: number) => formatTick(v, panel)}
-              tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 12 }}
-              axisLine={false}
-              tickLine={false}
-              label={
-                panel.axisLabel
-                  ? {
-                      value: panel.axisLabel,
-                      position: "insideBottom",
-                      // Lifts the baseline off the svg edge so descenders are not clipped.
-                      offset: 6,
-                      fill: "hsl(var(--muted-foreground))",
-                      fontSize: 12,
-                    }
-                  : undefined
-              }
-              height={panel.axisLabel ? 48 : 24}
+      {panel.title ? <p className="mt-0! mb-2! text-sm font-semibold text-foreground">{panel.title}</p> : null}
+      <div className="grid grid-cols-[min(var(--label-w),36%)_minmax(0,1fr)] gap-x-3 pr-14">
+        {/* Gridlines and the reference line, behind the dots, across every data row. */}
+        <div aria-hidden className="relative col-start-2" style={{ gridRow: `${firstDataRow} / span ${rows.length}` }}>
+          {tickPositions.map((position, i) => (
+            <span
+              key={panel.ticks[i]}
+              className="absolute inset-y-0 w-px bg-[hsl(var(--border))]"
+              style={at(position)}
             />
-            <YAxis
-              type="category"
-              dataKey="row"
-              allowDuplicatedCategory={false}
-              reversed
-              width={labelWidth}
-              tick={{ fill: "hsl(var(--foreground))", fontSize: 13 }}
-              axisLine={false}
-              tickLine={false}
+          ))}
+          {panel.reference ? (
+            <span
+              className="absolute inset-y-0 w-px bg-muted-foreground"
+              style={at(positionOf(panel.reference.value, panel))}
             />
-            {panel.reference ? (
-              <ReferenceLine
-                x={panel.reference.value}
-                stroke="hsl(var(--muted-foreground))"
-                label={{
-                  value: panel.reference.label,
-                  position: "top",
-                  fill: "hsl(var(--muted-foreground))",
-                  fontSize: 12,
-                }}
-              />
-            ) : null}
-            <Tooltip content={<Tip />} cursor={false} isAnimationActive={false} />
-            {rows.map((row) => {
-              const data: PlotPoint[] = panel.points
-                .filter((p) => p.row === row)
-                .sort((a, b) => a.value - b.value)
-                .map((p) => {
-                  const s = seriesOf.get(p.series);
-                  return { ...p, fill: fillOf(s?.color ?? "neutral", p.shade ?? s?.shade), compact };
-                });
-              return (
-                <Scatter
-                  key={row}
-                  name={row}
-                  data={data}
-                  shape={Dot}
-                  line={panel.connect ? { stroke: "var(--chart-link)", strokeWidth: 2 } : false}
-                  isAnimationActive={false}
-                />
-              );
-            })}
-          </ScatterChart>
-        </ResponsiveContainer>
+          ) : null}
+        </div>
+
+        {panel.reference ? (
+          <div className="relative col-start-2 row-start-1 h-5">
+            <span
+              className={cn(
+                "absolute top-0 text-xs whitespace-nowrap text-muted-foreground tabular-nums",
+                edgeAlign(positionOf(panel.reference.value, panel))
+              )}
+              style={at(positionOf(panel.reference.value, panel))}
+            >
+              {panel.reference.label}
+            </span>
+          </div>
+        ) : null}
+
+        {rows.map((row, rowIndex) => {
+          const points = panel.points
+            .filter((p) => p.row === row)
+            .sort((a, b) => a.value - b.value)
+            .map((p) => {
+              const s = seriesOf.get(p.series);
+              return { ...p, fill: fillOf(s?.color ?? "neutral", p.shade ?? s?.shade), x: positionOf(p.value, panel) };
+            });
+          const gridRow = { gridRow: firstDataRow + rowIndex };
+
+          return (
+            <React.Fragment key={row}>
+              <p
+                className="col-start-1 my-0! flex min-h-10 items-center justify-end text-right text-[13px] leading-tight text-foreground max-sm:min-h-13"
+                style={gridRow}
+              >
+                {row}
+              </p>
+              <div className="relative col-start-2 min-h-10 max-sm:min-h-13" style={gridRow}>
+                {panel.connect && points.length > 1 ? (
+                  <span
+                    aria-hidden
+                    className="absolute top-1/2 h-0.5 -translate-y-1/2 bg-(--chart-link)"
+                    style={{ left: `${points[0].x}%`, width: `${points[points.length - 1].x - points[0].x}%` }}
+                  />
+                ) : null}
+                {points.map((point) => (
+                  <React.Fragment key={`${point.series}-${point.value}-${point.tip}`}>
+                    <span
+                      role="img"
+                      aria-label={point.tip}
+                      title={point.tip}
+                      className="absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full shadow-[0_0_0_2px_hsl(var(--background))]"
+                      style={{ ...at(point.x), background: point.fill }}
+                    />
+                    {point.label ? (
+                      <span
+                        aria-hidden
+                        className={cn(
+                          "absolute text-xs whitespace-nowrap text-muted-foreground tabular-nums",
+                          point.labelSide === "left"
+                            ? "top-1/2 right-[calc(100%_-_var(--x)_+_12px)] -translate-y-1/2 max-sm:top-auto max-sm:right-auto max-sm:bottom-[calc(50%_+_8px)] max-sm:left-(--x) max-sm:-translate-x-1/2 max-sm:translate-y-0"
+                            : "top-1/2 left-[calc(var(--x)_+_12px)] -translate-y-1/2"
+                        )}
+                        style={{ "--x": `${point.x}%` } as React.CSSProperties}
+                      >
+                        {point.label}
+                      </span>
+                    ) : null}
+                  </React.Fragment>
+                ))}
+              </div>
+            </React.Fragment>
+          );
+        })}
+
+        {/* The axis: tick labels under the gridlines, and the axis label under them. */}
+        <div aria-hidden className="relative col-start-2 mt-1 h-5" style={{ gridRow: firstDataRow + rows.length }}>
+          {panel.ticks.map((tick, i) =>
+            showOnDesktop[i] || showOnPhone[i] ? (
+              <span
+                key={tick}
+                className={cn(
+                  "absolute top-0 -translate-x-1/2 text-xs whitespace-nowrap text-muted-foreground tabular-nums",
+                  !showOnDesktop[i] && "sm:hidden",
+                  !showOnPhone[i] && "max-sm:hidden"
+                )}
+                style={at(tickPositions[i])}
+              >
+                {formatTick(tick, panel)}
+              </span>
+            ) : null
+          )}
+        </div>
+        {panel.axisLabel ? (
+          <p
+            className="col-start-2 mt-1! mb-0! text-center text-xs text-muted-foreground"
+            style={{ gridRow: firstDataRow + rows.length + 1 }}
+          >
+            {panel.axisLabel}
+          </p>
+        ) : null}
       </div>
     </div>
   );
@@ -248,15 +250,18 @@ export function DotPlot({
 }: DotPlotProps) {
   // With one series the shades are that series' color; with several they are only a key, in gray.
   const shadeColor: SeriesColor = series.length === 1 ? series[0].color : "neutral";
-  const [chartRef, chartWidth] = useWidth();
-  const narrowLabelWidth = chartWidth === null ? labelWidth : Math.round(chartWidth * NARROW_LABEL_SHARE);
-  const fittedLabelWidth = Math.min(labelWidth, narrowLabelWidth);
-  const rowHeight = fittedLabelWidth < labelWidth ? NARROW_ROW_HEIGHT : ROW_HEIGHT;
-  const swatch = (background: string) => <span className="inline-block size-2.5 rounded-full" style={{ background }} />;
+  const swatch = (background: string) => (
+    <span aria-hidden className="inline-block size-2.5 rounded-full" style={{ background }} />
+  );
 
   return (
     <ArtifactFrame label={title} meta={`${rows.length} rows`} caption={caption}>
-      <figure className="not-prose font-sans" role="group" aria-label={title}>
+      <figure
+        className="not-prose font-sans"
+        role="group"
+        aria-label={title}
+        style={{ "--label-w": `${labelWidth}px` } as React.CSSProperties}
+      >
         {series.length > 1 || legendNote || shadeLegend ? (
           <div className="mb-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
             {series.length > 1
@@ -282,16 +287,9 @@ export function DotPlot({
             {legendNote ? <span>{legendNote}</span> : null}
           </div>
         ) : null}
-        <div ref={chartRef} className="space-y-4">
+        <div className="space-y-5">
           {panels.map((panel, i) => (
-            <PanelChart
-              key={panel.title ?? i}
-              panel={panel}
-              rows={rows}
-              series={series}
-              labelWidth={fittedLabelWidth}
-              rowHeight={rowHeight}
-            />
+            <PanelChart key={panel.title ?? i} panel={panel} rows={rows} series={series} />
           ))}
         </div>
       </figure>

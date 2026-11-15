@@ -73,7 +73,10 @@ export default function RootLayout({ children }: RootLayoutProps) {
       className={`${spaceGrotesk.variable} ${inter.variable} ${sourceSerif.variable}`}
       suppressHydrationWarning
     >
-      <body className="min-h-screen bg-linear-to-b from-slate-100 to-white text-slate-900 antialiased dark:bg-linear-to-b dark:from-gray-900 dark:to-gray-800 dark:text-slate-50">
+      {/* flow-root keeps the main column's top margin inside the body. Without it the margin
+          collapses through the body, and when streaming paints the header before the page,
+          the whole body jumps down by that margin as the page arrives (a layout shift). */}
+      <body className="flow-root min-h-screen bg-linear-to-b from-slate-100 to-white text-slate-900 antialiased dark:bg-linear-to-b dark:from-gray-900 dark:to-gray-800 dark:text-slate-50">
         <ThemeProvider attribute="class" defaultTheme={siteMetadata.defaultTheme} enableSystem>
           {children}
           <BackTopButton />

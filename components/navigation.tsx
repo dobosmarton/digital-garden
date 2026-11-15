@@ -79,8 +79,10 @@ export function Navigation({ commandPosts }: { commandPosts: CommandPost[] }) {
       <header
         data-site-header
         className={cn(
-          "fixed inset-x-0 -bottom-32 z-20 mx-auto mb-4 animate-out px-4 transition-all duration-1000 sm:top-0 sm:h-16 sm:px-0 sm:transition-none",
-          visible && "bottom-0 animate-in",
+          // Phones: a pill at the bottom that slides away while scrolling down. It moves with a
+          // transform, not `bottom`, so hiding and showing it never shifts the layout.
+          "fixed inset-x-0 bottom-0 z-20 mx-auto mb-4 px-4 transition-transform duration-500 ease-out sm:top-0 sm:h-16 sm:px-0 sm:transition-none",
+          !visible && "max-sm:translate-y-[calc(100%+1rem)]",
           siteMetadata.activeAnnouncement && "sm:top-28 md:top-20 lg:top-12"
         )}
       >

@@ -42,7 +42,8 @@ export const PostSeriesBox = ({ data }: Props) => {
                 <span
                   className={cn(
                     "relative font-mono text-[11px] tabular-nums",
-                    p.isCurrent ? "text-accent-foreground" : "text-muted-foreground"
+                    // The accent blue is too light for 11px text on the tinted row; the marker bar carries the accent.
+                    p.isCurrent ? "text-foreground" : "text-muted-foreground"
                   )}
                 >
                   {partNumber(i)}

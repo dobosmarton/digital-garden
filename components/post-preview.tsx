@@ -28,7 +28,7 @@ const PostPreview = ({ post }: PostPreviewProps) => {
             </span>
           </span>
         )}
-        <h3 className="my-2! text-2xl font-bold text-foreground">{post.title}</h3>
+        <h2 className="my-2! text-2xl font-bold text-foreground">{post.title}</h2>
         <div className="flex gap-2 text-sm leading-snug text-muted-foreground">
           <div className="flex items-center gap-1">
             <CalendarDays size={16} />

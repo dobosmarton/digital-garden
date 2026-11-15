@@ -169,7 +169,7 @@ export default async function PostPage(props: PostProps) {
             <div className="not-prose mb-10 xl:hidden">
               <Accordion type="single" collapsible className="border-y border-foreground/10">
                 <AccordionItem value="table-of-contents" className="border-b-0">
-                  <AccordionTrigger className="py-3 text-sm hover:no-underline">
+                  <AccordionTrigger headingLevel="h2" className="py-3 text-sm hover:no-underline">
                     <BracketLabel>Contents</BracketLabel>
                   </AccordionTrigger>
                   <AccordionContent>

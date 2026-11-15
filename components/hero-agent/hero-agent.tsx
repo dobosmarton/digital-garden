@@ -54,8 +54,9 @@ const TAG_COLORS: Record<LogTag, string> = {
   act: "text-emerald-400",
 };
 
-const MAX_LINES = 9;
-const MOBILE_LINES = 5;
+// Lines kept in the log. More than fit on screen: dropping the oldest line shifts the rest
+// of the layout, so this only happens after a long session.
+const MAX_LINES = 40;
 const DETECT_LOG_INTERVAL_MS = 1_500;
 const TRACK_LOG_INTERVAL_MS = 8_000;
 const HIGHLIGHT_MS = 2_200;
@@ -108,6 +109,14 @@ export function HeroAgent() {
   const boostRef = React.useRef<Record<string, number>>({});
   const frameRef = React.useRef<HTMLSpanElement>(null);
   const lastLogAt = React.useRef({ detect: 0, track: 0 });
+  const logRef = React.useRef<HTMLDivElement>(null);
+
+  // Keep the newest line in view. New lines arrive by scrolling the log, so the lines above
+  // them never move in the layout (layout shift ignores scrolling).
+  React.useLayoutEffect(() => {
+    const log = logRef.current;
+    if (log) log.scrollTop = log.scrollHeight;
+  }, [entries]);
 
   const anchorRef = React.useCallback((el: HTMLDivElement | null) => {
     setRoot(el?.closest<HTMLElement>("[data-hero-root]") ?? null);
@@ -215,17 +224,18 @@ export function HeroAgent() {
           </span>
         </div>
         <div
+          ref={logRef}
           aria-hidden
-          className="flex h-38 flex-col justify-end gap-1 overflow-hidden mask-[linear-gradient(to_bottom,transparent,black_2.5rem)] px-4 py-3 sm:h-64"
+          className="h-38 overflow-hidden mask-[linear-gradient(to_bottom,transparent,black_2.5rem)] px-4 sm:h-64"
         >
-          {entries.map((entry, i) => (
-            <LogLine
-              key={entry.id}
-              entry={entry}
-              isLast={i === entries.length - 1}
-              className={i < entries.length - MOBILE_LINES ? "hidden sm:flex" : "flex"}
-            />
-          ))}
+          {/* A spacer as tall as the log: the first lines start at the bottom and every new
+              line scrolls in from below, like a terminal. */}
+          <div className="h-full" />
+          <div className="flex flex-col gap-1 pb-3">
+            {entries.map((entry, i) => (
+              <LogLine key={entry.id} entry={entry} isLast={i === entries.length - 1} className="flex" />
+            ))}
+          </div>
         </div>
       </div>
       <div aria-live="polite">

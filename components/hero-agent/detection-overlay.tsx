@@ -78,15 +78,20 @@ function place(el: HTMLElement, rect: Rect) {
 // where a label outside would run into the neighbouring post or the section heading.
 export type LabelPlacement = "above" | "below" | "inside";
 
+// A label below the frame stays anchored to its top edge and is moved down with a transform
+// (see placeLabelBelow): anchored to the bottom edge, it would move in the layout while the
+// frame's height animates, and every frame of that counts as a layout shift.
 function placeLabel(label: HTMLElement, placement: LabelPlacement) {
+  label.dataset.placement = placement;
+  label.style.transform = "";
   label.style.top =
-    placement === "below"
-      ? `calc(100% + ${LABEL_GAP}px)`
-      : placement === "inside"
-        ? `${LABEL_GAP}px`
-        : `-${LABEL_HEIGHT + LABEL_GAP}px`;
+    placement === "below" ? "0" : placement === "inside" ? `${LABEL_GAP}px` : `-${LABEL_HEIGHT + LABEL_GAP}px`;
   label.style.left = placement === "inside" ? "auto" : "0";
   label.style.right = placement === "inside" ? `${LABEL_GAP + 4}px` : "auto";
+}
+
+function placeLabelBelow(label: HTMLElement, frameHeight: number) {
+  if (label.dataset.placement === "below") label.style.transform = `translateY(${frameHeight + LABEL_GAP}px)`;
 }
 
 function distanceToRect(px: number, py: number, rect: Rect) {
@@ -280,12 +285,14 @@ export function DetectionOverlay({
       }
 
       if (lock) {
-        place(reticle, {
+        const frame = {
           x: lock.rect.x - RETICLE_PAD,
           y: lock.rect.y - RETICLE_PAD,
           w: lock.rect.w + RETICLE_PAD * 2,
           h: lock.rect.h + RETICLE_PAD * 2,
-        });
+        };
+        place(reticle, frame);
+        placeLabelBelow(reticleLabel, frame.h);
         reticle.style.opacity = "1";
       } else {
         reticle.style.opacity = "0";
@@ -385,7 +392,7 @@ export function DetectionOverlay({
         style={{ borderColor: `color-mix(in oklab, ${ACCENT} 45%, transparent)`, color: ACCENT }}
       >
         <Corners />
-        <span ref={reticleLabelRef} className={labelClass} style={{ top: `-${LABEL_HEIGHT + LABEL_GAP}px` }}>
+        <span ref={reticleLabelRef} className={cn(labelClass, snap)} style={{ top: `-${LABEL_HEIGHT + LABEL_GAP}px` }}>
           <span ref={reticleNameRef} className="text-muted-foreground" />
           <span ref={reticleConfidenceRef} className="tabular-nums" />
         </span>

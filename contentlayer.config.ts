@@ -43,7 +43,7 @@ export default makeSource({
         {
           // Both themes ship as CSS variables (--shiki-light / --shiki-dark); globals.css
           // picks one per color scheme. The card supplies the background.
-          theme: { light: "github-light", dark: "github-dark" },
+          theme: { light: "github-light-high-contrast", dark: "github-dark" },
           keepBackground: false,
           // Unlabelled fences still get the figure wrapper, so every block has a header strip.
           defaultLang: { block: "plaintext" },
