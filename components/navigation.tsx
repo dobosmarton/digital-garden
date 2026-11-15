@@ -114,7 +114,9 @@ export function Navigation({ commandPosts }: { commandPosts: CommandPost[] }) {
             <Corners className="text-accent-foreground" />
           </span>
           {showsProgress && <span aria-hidden className="header-progress" />}
-          <div className="container mx-auto flex max-w-6xl">
+          {/* Phones: the pill's own padding is the inset, so the container drops its gutter, and the
+              avatar, search and menu sit an even gap apart. */}
+          <div className="container mx-auto flex max-w-6xl max-sm:items-center max-sm:gap-3 max-sm:px-0">
             <div className="flex items-center justify-start">
               <div className="group aspect-square h-auto w-10 overflow-hidden rounded-full border border-foreground/10">
                 <Link href="/" aria-label="Go to Home">

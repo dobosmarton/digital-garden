@@ -70,7 +70,9 @@ export default function CommandMenu({ open, setOpen, posts }: CommandMenuProps) 
   return (
     <CommandDialog open={open} onOpenChange={setOpen} filter={filterItems}>
       <CommandInput placeholder="Type a command or search..." />
-      <CommandList>
+      {/* As tall as the screen allows, minus the input, the footer and a margin, so most posts
+          show without scrolling. */}
+      <CommandList className="max-h-[min(calc(100dvh-10rem),36rem)]">
         <CommandEmpty>No results found.</CommandEmpty>
         <CommandGroup heading={<BracketLabel>Posts</BracketLabel>}>
           {posts.map((post) => (

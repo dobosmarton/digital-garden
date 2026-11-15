@@ -47,7 +47,7 @@ function ModalBackdrop() {
 const CommandDialog = ({ children, filter, ...props }: CommandDialogProps) => {
   return (
     <Dialog {...props}>
-      <DialogContent className="overflow-visible border-0 bg-transparent p-0 shadow-none">
+      <DialogContent className="overflow-visible border-0 bg-transparent p-0 shadow-none max-sm:mt-3 max-sm:w-[calc(100%-1.5rem)]">
         <ModalBackdrop />
         <Corners className="text-accent-foreground" />
         <Command
