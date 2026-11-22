@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { isIP } from "node:net";
 import { Ratelimit } from "@upstash/ratelimit";
 import { Redis } from "@upstash/redis";
 import { z } from "zod";
@@ -105,6 +106,11 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Newsletter is not configured." }, { status: 500 });
   }
 
+  // Buttondown's firewall judges each signup by the subscriber's IP. Without it, every request
+  // shows up from the same Vercel server IP and gets rejected as `subscriber_blocked`.
+  const ip = clientIp(request);
+  const ipAddress = isIP(ip) ? ip : undefined;
+
   try {
     const res = await fetch(BUTTONDOWN_URL, {
       method: "POST",
@@ -117,6 +123,7 @@ export async function POST(request: Request) {
       body: JSON.stringify({
         email_address: parsed.data.email,
         tags: ["website"],
+        ip_address: ipAddress,
       }),
     });
 
@@ -124,7 +131,9 @@ export async function POST(request: Request) {
       return NextResponse.json({ ok: true }, { status: 200 });
     }
 
-    console.error("Buttondown subscribe failed", res.status);
+    // Log Buttondown's error code (e.g. subscriber_blocked, subscriber_suppressed), never the email.
+    const failure: { code?: unknown } | null = await res.json().catch(() => null);
+    console.error("Buttondown subscribe failed", res.status, failure?.code ?? "no error code");
     return NextResponse.json({ error: "Subscription failed. Please try again." }, { status: 502 });
   } catch (error) {
     console.error("Buttondown subscribe threw", error instanceof Error ? error.message : "unknown");
