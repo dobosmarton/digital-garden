@@ -10,6 +10,7 @@ export function YouTubeVideo({ id, className, ...props }: YouTubeVideoProps & Re
     <ArtifactFrame label="Video" meta="YouTube">
       <div className={cn("mx-auto aspect-video", className)}>
         <iframe
+          title="YouTube video"
           className="h-full w-full"
           src={"https://www.youtube.com/embed/" + id}
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"

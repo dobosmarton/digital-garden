@@ -15,13 +15,7 @@ interface PageProps {
 const getPublishedPages = () => allPages.filter((page) => page.status === "published");
 
 async function getPageFromParams(params: Params) {
-  const page = getPublishedPages().find((page) => page.slug === params.slug);
-
-  if (!page) {
-    null;
-  }
-
-  return page;
+  return getPublishedPages().find((page) => page.slug === params.slug);
 }
 
 export async function generateMetadata(props: PageProps): Promise<Metadata> {

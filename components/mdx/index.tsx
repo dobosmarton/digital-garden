@@ -76,6 +76,6 @@ interface MdxProps {
 export function Mdx({ code }: MdxProps) {
   const Component = getMDXComponent(code);
   // Server components render once per request/build, so there is no re-render identity to preserve.
-  // eslint-disable-next-line react-hooks/static-components
+  // oxlint-disable-next-line react/static-components
   return <Component components={components} />;
 }

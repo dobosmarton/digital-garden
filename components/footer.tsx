@@ -8,13 +8,15 @@ import { SocialButton } from "@/components/social-button";
 
 const linkClass = "text-foreground underline decoration-foreground/20 underline-offset-4 hover:decoration-foreground";
 
+const currentYear = new Date().getFullYear();
+
 const Footer = () => {
   return (
     <footer className="border-t border-foreground/10">
       <div className="container flex max-w-6xl flex-col gap-6 py-8 pb-28 sm:pb-8 md:flex-row md:items-center md:justify-between">
         <div className="space-y-2">
           <BracketLabel>
-            &copy; {new Date().getFullYear()} {defaultAuthor.name}
+            &copy; {currentYear} {defaultAuthor.name}
           </BracketLabel>
           <p className="font-mono text-[11px] text-muted-foreground">
             Source on{" "}

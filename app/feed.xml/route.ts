@@ -6,7 +6,7 @@ import { publishedPosts } from "@/lib/posts";
 // GET route handlers are dynamic by default since Next.js 15; the feed only changes on deploy.
 export const dynamic = "force-static";
 
-export async function GET(request: Request) {
+export async function GET() {
   const feed = new RSS({
     title: siteMetadata.title.default,
     description: siteMetadata.description,

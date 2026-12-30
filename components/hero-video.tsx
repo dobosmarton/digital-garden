@@ -27,6 +27,7 @@ export function HeroVideo({ title, subtitle }: HeroProps) {
         <AspectRatio ratio={9 / 12}>
           <div className="rounded-lg bg-black shadow-lg">
             <iframe
+              title="VideoAsk"
               src="https://www.videoask.com/[videoaskID]"
               allow="camera *; microphone *; autoplay *; encrypted-media *; fullscreen *; display-capture *;"
               className="h-[300px] w-full rounded-lg bg-black shadow-lg md:h-[500px]"

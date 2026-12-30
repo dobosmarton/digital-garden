@@ -7,10 +7,9 @@ import { defaultAuthor } from "@/lib/metadata";
 
 interface HeroProps {
   title: string;
-  subtitle?: string;
 }
 
-export function HeroMinimal({ title, subtitle }: HeroProps) {
+export function HeroMinimal({ title }: HeroProps) {
   return (
     <div className="container flex max-w-6xl flex-col items-start justify-center sm:py-2 md:py-6">
       <Image
@@ -20,7 +19,7 @@ export function HeroMinimal({ title, subtitle }: HeroProps) {
         src="/avatar.png"
         alt={defaultAuthor.name}
       />
-      <h1 className="font-heading text-2xl font-bold leading-tight tracking-tight">{defaultAuthor.name}</h1>
+      <h1 className="font-heading text-2xl leading-tight font-bold tracking-tight">{defaultAuthor.name}</h1>
       <p className="text-muted-foreground">{defaultAuthor.jobTitle}</p>
       <p className="my-2 text-muted-foreground">{title}</p>
     </div>
