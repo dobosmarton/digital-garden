@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { PostHeading } from "@/types";
 
+import type { Heading } from "@/lib/content";
 import { subscribeToScroll } from "@/lib/scroll";
 import { cn } from "@/lib/utils";
 
@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 const READING_LINE = 128;
 
 type TableOfContentsProps = {
-  chapters: PostHeading[];
+  chapters: Heading[];
 };
 
 export function TableOfContents({ chapters }: TableOfContentsProps) {
@@ -47,7 +47,7 @@ export function TableOfContents({ chapters }: TableOfContentsProps) {
   return (
     <nav aria-label="Table of contents">
       <ol className="list-none space-y-0.5 border-l border-foreground/10 text-sm">
-        {chapters.map(({ slug, text, heading: level }) => (
+        {chapters.map(({ slug, text, level }) => (
           <li key={slug} className="list-none">
             <Link
               href={`#${slug}`}

@@ -1,10 +1,9 @@
 import Link from "next/link";
-import { allPages } from "contentlayer/generated";
 import { ArrowRight } from "lucide-react";
 
 import siteMetadata from "@/lib/metadata";
-import { publishedPosts } from "@/lib/posts";
-import { sortPosts } from "@/lib/utils";
+import { findPublishedPage } from "@/lib/pages";
+import { publishedPosts, sortPosts } from "@/lib/posts";
 import { SectionLabel } from "@/components/ui/frame";
 import { FeaturedPost } from "@/components/featured-post";
 import { HomeHero } from "@/components/home-hero";
@@ -12,10 +11,8 @@ import { Mdx } from "@/components/mdx";
 import NewsletterSubscribe from "@/components/newsletter-subscribe";
 import { PostRows } from "@/components/post-rows";
 
-const findAboutPage = () => allPages.find((page) => page.slug === "about" && page.status === "published");
-
 export default function Home() {
-  const aboutPage = findAboutPage();
+  const aboutPage = findPublishedPage("about");
   const [latestPost, ...morePosts] = sortPosts(publishedPosts).slice(0, siteMetadata.postsOnHomePage);
 
   return (
@@ -42,7 +39,7 @@ export default function Home() {
           <h2 className="mb-8 font-heading text-4xl font-bold">Who&apos;s this guy again?</h2>
           <div className="justify-between">
             <article className="prose max-w-5xl dark:prose-invert prose-headings:mt-8 prose-headings:mb-3 prose-headings:font-heading prose-headings:leading-tight prose-headings:font-bold prose-a:hover:text-accent-foreground prose-headings:prose-a:no-underline">
-              <Mdx code={aboutPage.body.code} />
+              <Mdx source={aboutPage.body} />
             </article>
           </div>
         </div>

@@ -2,9 +2,9 @@ import "server-only";
 
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
-import type { Post } from "contentlayer/generated";
 import { z } from "zod";
 
+import type { Post } from "@/lib/content";
 import type { HeroPick, Signals } from "@/lib/hero-agent/signals";
 import { getPublishedPosts } from "@/lib/post-api";
 
@@ -30,7 +30,7 @@ const toCandidate = (post: Post) => ({
   slug: post.slug,
   title: post.title,
   description: post.description ?? "",
-  tags: post.tags ?? [],
+  tags: post.tags,
   series: post.series ? `${post.series.title}, part ${post.series.order}` : null,
   published: post.publishedDate,
   readMinutes: post.readTimeMinutes,

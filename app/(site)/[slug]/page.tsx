@@ -1,8 +1,8 @@
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { allPages } from "contentlayer/generated";
 import { format, parseISO } from "date-fns";
 
+import { findPublishedPage, publishedPages } from "@/lib/pages";
 import { PageHeader } from "@/components/ui/frame";
 import { Mdx } from "@/components/mdx";
 
@@ -12,15 +12,9 @@ interface PageProps {
   params: Promise<Params>;
 }
 
-const getPublishedPages = () => allPages.filter((page) => page.status === "published");
-
-async function getPageFromParams(params: Params) {
-  return getPublishedPages().find((page) => page.slug === params.slug);
-}
-
 export async function generateMetadata(props: PageProps): Promise<Metadata> {
-  const params = await props.params;
-  const page = await getPageFromParams(params);
+  const { slug } = await props.params;
+  const page = findPublishedPage(slug);
 
   if (!page) {
     return {};
@@ -33,16 +27,16 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
 }
 
 export async function generateStaticParams(): Promise<Params[]> {
-  return getPublishedPages().map((page) => ({
+  return publishedPages.map((page) => ({
     slug: page.slug,
   }));
 }
 
 export default async function PagePage(props: PageProps) {
-  const params = await props.params;
-  const page = await getPageFromParams(params);
+  const { slug } = await props.params;
+  const page = findPublishedPage(slug);
 
-  if (!page || (process.env.NODE_ENV === "development" && page.status !== "published")) {
+  if (!page) {
     notFound();
   }
 
@@ -63,7 +57,7 @@ export default async function PagePage(props: PageProps) {
         />
         {page.description && <p className="mb-10 text-xl text-muted-foreground">{page.description}</p>}
         <div className="prose max-w-none dark:prose-invert prose-headings:mt-8 prose-headings:mb-3 prose-headings:font-heading prose-headings:leading-tight prose-headings:font-bold prose-a:hover:text-accent-foreground prose-headings:prose-a:no-underline">
-          <Mdx code={page.body.code} />
+          <Mdx source={page.body} />
         </div>
       </article>
     </div>

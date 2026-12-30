@@ -7,7 +7,7 @@ export const twitterHandle = twitterProfile
   : defaultAuthor.handle;
 
 export const postUrl = (slug: string) => `${BASE_URL}/posts/${slug}`;
-export const tagUrl = (tag: string) => `${BASE_URL}/tags/${tag}`;
+export const tagUrl = (tag: string) => `${BASE_URL}/tags/${encodeURIComponent(tag)}`;
 
 type Author = { name?: string; url?: string };
 

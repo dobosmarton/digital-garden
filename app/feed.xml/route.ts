@@ -22,10 +22,10 @@ export async function GET() {
       title: post.title,
       guid: `${BASE_URL}/posts/${post.slug}`,
       url: `${BASE_URL}/posts/${post.slug}`,
-      date: post.lastUpdatedDate as string,
-      description: post.description || "",
+      date: post.lastUpdatedDate ?? post.publishedDate,
+      description: post.description ?? "",
       author: defaultAuthor.name,
-      categories: post?.tags?.map((tag) => tag) || [],
+      categories: post.tags,
     });
   });
 

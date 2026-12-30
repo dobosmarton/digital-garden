@@ -3,12 +3,11 @@
 
 import "server-only";
 
-import type { Post } from "contentlayer/generated";
 import GithubSlugger from "github-slugger";
 
-import { publishedPosts } from "@/lib/posts";
+import type { Post } from "@/lib/content";
+import { countTags, publishedPosts, sortPosts } from "@/lib/posts";
 import { postUrl } from "@/lib/seo";
-import { sortPosts } from "@/lib/utils";
 
 // Long posts are served in parts so a single tool result stays small enough
 // for an agent's context window.
@@ -27,26 +26,18 @@ export function toPostSummary(post: Post) {
     url: postUrl(post.slug),
     publishedDate: post.publishedDate,
     lastUpdatedDate: post.lastUpdatedDate ?? null,
-    tags: post.tags ?? [],
+    tags: post.tags,
     series: post.series ? { title: post.series.title, part: post.series.order } : null,
   };
 }
 
 export function getPostIndex() {
   const posts = getPublishedPosts();
-  const counts = new Map<string, number>();
-  posts.flatMap((post) => post.tags ?? []).forEach((tag) => counts.set(tag, (counts.get(tag) ?? 0) + 1));
-
-  return {
-    posts: posts.map(toPostSummary),
-    tags: Array.from(counts, ([tag, count]) => ({ tag, count })).sort(
-      (a, b) => b.count - a.count || a.tag.localeCompare(b.tag)
-    ),
-  };
+  return { posts: posts.map(toPostSummary), tags: countTags(posts) };
 }
 
 export function getPostDetail(post: Post) {
-  const parts = splitIntoParts(post.body.raw);
+  const parts = splitIntoParts(post.body);
   return { ...toPostSummary(post), outline: buildOutline(parts), parts };
 }
 

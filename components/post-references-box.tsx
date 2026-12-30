@@ -1,15 +1,11 @@
 import { ExternalLink } from "lucide-react";
 
+import type { ToolReference } from "@/lib/content";
 import { getTool } from "@/lib/tools-registry";
 import { SectionLabel } from "@/components/ui/frame";
 
-export type ToolReferenceData = {
-  slug: string;
-  note?: string;
-};
-
 export type Props = {
-  tools: ToolReferenceData[];
+  tools: ToolReference[];
 };
 
 // Notes come from frontmatter as plain strings; text between backticks is code.

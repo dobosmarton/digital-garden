@@ -1,6 +1,6 @@
 import siteMetadata from "@/lib/metadata";
-import { publishedPosts } from "@/lib/posts";
-import { cn, sortPosts } from "@/lib/utils";
+import { publishedPosts, sortPosts } from "@/lib/posts";
+import { cn } from "@/lib/utils";
 import Footer from "@/components/footer";
 import { Navigation } from "@/components/navigation";
 import { SiteBackground } from "@/components/site-background";

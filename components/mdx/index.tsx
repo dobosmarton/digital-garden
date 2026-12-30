@@ -4,14 +4,13 @@
 
 import "server-only";
 
-import type { ComponentType } from "react";
-import * as React from "react";
 import * as jsxRuntime from "react/jsx-runtime";
 import NextImage, { type ImageProps } from "next/image";
-import * as ReactDOM from "react-dom";
+import { evaluate } from "@mdx-js/mdx";
 import type { TweetProps } from "react-tweet";
 import { Tweet } from "react-tweet";
 
+import { mdxOptions } from "@/lib/mdx-options";
 import { ArtifactFrame, imageFormat } from "@/components/ui/artifact-frame";
 
 import { CodeFigure } from "./code-figure";
@@ -59,23 +58,11 @@ const components = {
   },
 };
 
-type MDXContent = ComponentType<{ components?: Record<string, ComponentType<any>> }>;
-
-// Equivalent of mdx-bundler's getMDXComponent: evaluates the code Contentlayer compiled
-// with mdx-bundler, which expects React, ReactDOM and the JSX runtime in scope.
-function getMDXComponent(code: string): MDXContent {
-  const scope = { React, ReactDOM, _jsx_runtime: jsxRuntime };
-  const fn = new Function(...Object.keys(scope), code);
-  return fn(...Object.values(scope)).default;
-}
-
 interface MdxProps {
-  code: string;
+  source: string;
 }
 
-export function Mdx({ code }: MdxProps) {
-  const Component = getMDXComponent(code);
-  // Server components render once per request/build, so there is no re-render identity to preserve.
-  // oxlint-disable-next-line react/static-components
-  return <Component components={components} />;
+export async function Mdx({ source }: MdxProps) {
+  const { default: Content } = await evaluate(source, { ...jsxRuntime, ...mdxOptions });
+  return <Content components={components} />;
 }

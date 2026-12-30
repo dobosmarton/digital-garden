@@ -1,13 +1,13 @@
 import Link from "next/link";
-import type { Post } from "contentlayer/generated";
 
+import type { Post } from "@/lib/content";
 import { publishedPosts } from "@/lib/posts";
 import { cn } from "@/lib/utils";
 import { cellClass, CellFooter, cellHoverClass, SectionLabel } from "@/components/ui/frame";
 
 const MAX_POSTS = 3;
 
-const countSharedTags = (a: Post, b: Post) => (a.tags ?? []).filter((tag) => b.tags?.includes(tag)).length;
+const countSharedTags = (a: Post, b: Post) => a.tags.filter((tag) => b.tags.includes(tag)).length;
 
 // The other parts of a series are left out: the series box and the next-part link cover them.
 const isSameSeries = (a: Post, b: Post) => a.series !== undefined && a.series.title === b.series?.title;

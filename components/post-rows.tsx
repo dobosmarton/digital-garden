@@ -1,6 +1,6 @@
 import Link from "next/link";
-import type { Post } from "contentlayer/generated";
 
+import type { Post } from "@/lib/content";
 import { PostMeta } from "@/components/post-meta";
 
 // Posts as compact rows: title, date and reading time. PostList shows them with descriptions and

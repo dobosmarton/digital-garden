@@ -1,7 +1,7 @@
 import Link from "next/link";
-import type { Post } from "contentlayer/generated";
 import { ArrowRight } from "lucide-react";
 
+import type { Post } from "@/lib/content";
 import { cn } from "@/lib/utils";
 import { cellClass, CellHeader, cellHoverClass } from "@/components/ui/frame";
 import { PostMeta } from "@/components/post-meta";

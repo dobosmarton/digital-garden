@@ -15,5 +15,5 @@
     // The charts are role="img" boxes around HTML and SVG; an <img> can't hold those.
     "jsx-a11y/prefer-tag-over-role": "off"
   },
-  "ignorePatterns": [".next/**", ".contentlayer/**", "next-env.d.ts"]
+  "ignorePatterns": [".next/**", "next-env.d.ts"]
 }

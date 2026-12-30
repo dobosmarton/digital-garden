@@ -1,8 +1,7 @@
 import { Metadata } from "next";
 
 import { defaultAuthor } from "@/lib/metadata";
-import { publishedPosts } from "@/lib/posts";
-import { sortPosts } from "@/lib/utils";
+import { publishedPosts, sortPosts } from "@/lib/posts";
 import { PageHeader } from "@/components/ui/frame";
 import { PostList } from "@/components/post-list";
 

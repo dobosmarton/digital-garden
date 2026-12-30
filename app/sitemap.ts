@@ -1,26 +1,24 @@
 import { MetadataRoute } from "next";
-import { allPages } from "contentlayer/generated";
 
-import { tagOptions } from "@/lib/content-definitions/post";
 import { BASE_URL } from "@/lib/metadata";
-import { publishedPosts } from "@/lib/posts";
+import { publishedPages } from "@/lib/pages";
+import { countTags, publishedPosts } from "@/lib/posts";
+import { postUrl, tagUrl } from "@/lib/seo";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
-  const tags = tagOptions.map((tag) => ({
-    url: `${BASE_URL}/tags/${tag}`,
+  const tags = countTags(publishedPosts).map(({ tag }) => ({
+    url: tagUrl(tag),
     lastModified: now,
   }));
   const posts = publishedPosts.map((post) => ({
-    url: `${BASE_URL}/posts/${post.slug}`,
+    url: postUrl(post.slug),
     lastModified: post.lastUpdatedDate || post.publishedDate,
   }));
-  const pages = allPages
-    .filter((page) => page.status === "published")
-    .map((page) => ({
-      url: `${BASE_URL}/${page.slug}`,
-      lastModified: page.lastUpdatedDate ? new Date(page.lastUpdatedDate) : now,
-    }));
+  const pages = publishedPages.map((page) => ({
+    url: `${BASE_URL}/${page.slug}`,
+    lastModified: page.lastUpdatedDate ? new Date(page.lastUpdatedDate) : now,
+  }));
   return [
     {
       url: BASE_URL,

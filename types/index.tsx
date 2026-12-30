@@ -1,13 +1,7 @@
 import { LinkProps } from "next/link";
-import { Post, Series } from "contentlayer/generated";
 
+import type { Post, Series } from "@/lib/content";
 import { AnnouncementBarProps } from "@/components/announcement-bar";
-
-export interface PostHeading {
-  heading: number;
-  text: string;
-  slug: string;
-}
 
 export interface NavItem {
   title: string;

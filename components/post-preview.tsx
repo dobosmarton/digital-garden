@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { Post } from "contentlayer/generated";
 import { Layers } from "lucide-react";
 
+import type { Post } from "@/lib/content";
 import { PostMeta } from "@/components/post-meta";
 import { TagList } from "@/components/tag-list";
 
@@ -38,7 +38,7 @@ const PostPreview = ({ post }: PostPreviewProps) => {
       {post.description && (
         <p className="mt-3 line-clamp-2 text-sm leading-snug text-muted-foreground">{post.description}</p>
       )}
-      {post.tags && <TagList tags={post.tags.slice(0, MAX_TAGS)} className="mt-3" />}
+      {post.tags.length > 0 && <TagList tags={post.tags.slice(0, MAX_TAGS)} className="mt-3" />}
     </article>
   );
 };

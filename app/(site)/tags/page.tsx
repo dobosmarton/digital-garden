@@ -3,8 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import siteMetadata, { BASE_URL } from "@/lib/metadata";
-import { publishedPosts } from "@/lib/posts";
-import { getTagsWithCount } from "@/lib/utils";
+import { countTags, publishedPosts } from "@/lib/posts";
 import { PageHeader } from "@/components/ui/frame";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -21,24 +20,22 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function TagsPage() {
-  const tags = getTagsWithCount(publishedPosts);
+  const tags = countTags(publishedPosts);
 
-  if (!tags || Object.keys(tags).length === 0) {
+  if (tags.length === 0) {
     notFound();
   }
-
-  const sorted = Object.entries(tags).sort(([a, countA], [b, countB]) => countB - countA || a.localeCompare(b));
 
   return (
     <div className="container max-w-6xl pt-6 pb-10">
       <div className="max-w-3xl">
-        <PageHeader label="Topics" title="All tags" aside={`${sorted.length} tags`} />
+        <PageHeader label="Topics" title="All tags" aside={`${tags.length} tags`} />
         {/* A grid of hairline cells: the list draws the top and left edges, each cell its right and bottom. */}
         <ul className="grid grid-cols-2 overflow-hidden rounded-lg border-t border-l border-foreground/10 bg-card sm:grid-cols-3">
-          {sorted.map(([tag, count]) => (
+          {tags.map(({ tag, count }) => (
             <li key={tag} className="border-r border-b border-foreground/10">
               <Link
-                href={`/tags/${tag}`}
+                href={`/tags/${encodeURIComponent(tag)}`}
                 className="group flex items-center justify-between gap-3 px-4 py-3 text-sm transition-colors hover:bg-accent-foreground/[0.05]"
               >
                 <span className="truncate transition-colors group-hover:text-accent-foreground">{tag}</span>

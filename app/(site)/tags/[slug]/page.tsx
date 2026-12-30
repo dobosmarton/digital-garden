@@ -3,13 +3,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 
-import { publishedPosts } from "@/lib/posts";
+import { countTags, publishedPosts, sortPosts } from "@/lib/posts";
 import { tagUrl } from "@/lib/seo";
-import { getTagsWithCount, sortPosts } from "@/lib/utils";
 import { PageHeader } from "@/components/ui/frame";
 import { PostList } from "@/components/post-list";
 
-const getTaggedPosts = (tag: string) => publishedPosts.filter((post) => post.tags?.includes(tag));
+const getTaggedPosts = (tag: string) => publishedPosts.filter((post) => post.tags.includes(tag));
 
 type Params = { slug: string };
 
@@ -21,7 +20,7 @@ interface TagPageProps {
 const getTag = async (params: Promise<Params>) => decodeURIComponent((await params).slug);
 
 export function generateStaticParams(): Params[] {
-  return Object.keys(getTagsWithCount(publishedPosts)).map((tag) => ({ slug: tag }));
+  return countTags(publishedPosts).map(({ tag }) => ({ slug: tag }));
 }
 
 export async function generateMetadata(props: TagPageProps): Promise<Metadata> {
@@ -42,10 +41,9 @@ export async function generateMetadata(props: TagPageProps): Promise<Metadata> {
 
 export default async function TagPage(props: TagPageProps) {
   const tag = await getTag(props.params);
-
   const posts = sortPosts(getTaggedPosts(tag));
 
-  if (!posts) {
+  if (posts.length === 0) {
     notFound();
   }
 

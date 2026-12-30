@@ -1,10 +1,10 @@
 import { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import type { PostHeading, PostSeries } from "@/types";
-import { allPosts, type Post } from "contentlayer/generated";
+import type { PostSeries } from "@/types";
 import { ArrowLeft } from "lucide-react";
 
+import { allPosts, type Post } from "@/lib/content";
 import { BASE_URL, defaultAuthor } from "@/lib/metadata";
 import { findPublishedPost, publishedPosts } from "@/lib/posts";
 import { blogPostingJsonLd, breadcrumbJsonLd, postUrl, twitterHandle } from "@/lib/seo";
@@ -122,8 +122,7 @@ export default async function PostPage(props: PostProps) {
   ]);
 
   const series = getSeries(post);
-  // Computed fields come out of contentlayer as untyped JSON.
-  const headings: PostHeading[] = post.headings;
+  const { headings } = post;
   const hasToc = headings.length > 1;
 
   return (
@@ -173,16 +172,16 @@ export default async function PostPage(props: PostProps) {
             </div>
           )}
           <div className="article prose dark:prose-invert">
-            <Mdx code={post.body.code} />
+            <Mdx source={post.body} />
           </div>
-          {post.tools && post.tools.length > 0 && (
+          {post.tools.length > 0 && (
             <div className="not-prose">
               <PostReferencesBox tools={post.tools} />
             </div>
           )}
           <footer className="not-prose mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-foreground/10 pt-6">
-            {post.tags && <TagList tags={post.tags} />}
-            <SocialShare title={post.title} url={`${BASE_URL}/${post._raw.flattenedPath}`} />
+            {post.tags.length > 0 && <TagList tags={post.tags} />}
+            <SocialShare title={post.title} url={postUrl(post.slug)} />
           </footer>
           {series && (
             <div className="not-prose">

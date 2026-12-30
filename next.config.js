@@ -1,18 +1,12 @@
 // @ts-check
 
-// Contentlayer runs as its own process (see the `dev` and `build` scripts) rather than
-// through next-contentlayer2's `withContentlayer`, whose webpack plugin is incompatible
-// with Turbopack, the default bundler since Next.js 16.
-
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
-  serverExternalPackages: [
-    "contentlayer2",
-    "@contentlayer2/client",
-    "@contentlayer2/core",
-    "@contentlayer2/source-files",
-  ],
+  turbopack: {
+    // Posts are imported as text; lib/content.ts parses them.
+    rules: { "*.mdx": { type: "text" } },
+  },
   rewrites: async () => [
     {
       source: "/posts/test",
