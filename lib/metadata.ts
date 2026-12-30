@@ -2,13 +2,16 @@ import { AuthorType, SiteMetaData } from "@/types";
 
 import { socialProfiles } from "./social-data";
 
-export const BASE_URL =
+const configuredUrl =
   process.env.NEXT_PUBLIC_BASE_URL ||
   (process.env.VERCEL_ENV === "production" && process.env.VERCEL_PROJECT_PRODUCTION_URL
     ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
     : process.env.VERCEL_URL
       ? `https://${process.env.VERCEL_URL}`
       : `http://localhost:${process.env.PORT || 3000}`);
+
+// Paths are appended with their own leading slash, so the setting must not end in one.
+export const BASE_URL = configuredUrl.replace(/\/+$/, "");
 
 export const defaultAuthor: AuthorType = {
   name: "Marton Dobos",
