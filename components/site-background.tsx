@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 
 import { cn } from "@/lib/utils";
 
-// Pages people read top to bottom (posts, /now). There the grid lines stay out of the text
+// Pages people read top to bottom (posts, /about). There the grid lines stay out of the text
 // column; the home page and the lists keep the full backdrop.
 const isReadingPage = (pathname: string) => pathname !== "/" && pathname !== "/posts" && !pathname.startsWith("/tags");
 

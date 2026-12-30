@@ -53,9 +53,7 @@ export function Navigation({ commandPosts }: { commandPosts: CommandPost[] }) {
       >
         {defaultAuthor.availableForWork && (
           <div className="mx-auto mb-2 text-center sm:hidden">
-            <Link href="/now" aria-label="Go to Now page">
-              <WorkAvailabilityBadge />
-            </Link>
+            <WorkAvailabilityBadge />
           </div>
         )}
         {/* Mobile: a floating pill at the bottom. Desktop: open and borderless at the top of the
@@ -95,9 +93,9 @@ export function Navigation({ commandPosts }: { commandPosts: CommandPost[] }) {
                 </Link>
               </div>
               {defaultAuthor.availableForWork && (
-                <Link href="/now" aria-label="Go to Now page" className="ml-2 hidden sm:block">
+                <div className="ml-2 hidden sm:block">
                   <WorkAvailabilityBadge />
-                </Link>
+                </div>
               )}
             </div>
             <div className="order-3 sm:order-2 sm:ml-auto">

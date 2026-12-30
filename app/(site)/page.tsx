@@ -43,12 +43,6 @@ export default function Home() {
           <div className="justify-between">
             <article className="prose max-w-5xl dark:prose-invert prose-headings:mt-8 prose-headings:mb-3 prose-headings:font-heading prose-headings:leading-tight prose-headings:font-bold prose-a:hover:text-accent-foreground prose-headings:prose-a:no-underline">
               <Mdx code={aboutPage.body.code} />
-              <Link
-                href="/now"
-                className="mt-10 flex items-center py-2 text-sm text-accent-foreground underline-offset-4 hover:text-muted-foreground hover:underline"
-              >
-                See what I&apos;m up to now <ArrowRight className="ml-2 h-4 w-4" />
-              </Link>
             </article>
           </div>
         </div>
