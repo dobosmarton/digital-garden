@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 
 import { navigationLinks } from "@/lib/navigation-links";
 import { cn } from "@/lib/utils";
@@ -40,19 +41,25 @@ export function Navbar() {
                 </NavigationMenuContent>
               </>
             ) : (
-              <Link href={item.href as string} legacyBehavior passHref>
-                <NavigationMenuLink
-                  target={item?.href?.startsWith("http") ? "_blank" : "_self"}
-                  className={navigationMenuTriggerStyle()}
-                >
-                  {item.title}
-                </NavigationMenuLink>
-              </Link>
+              <TopLevelLink href={item.href as string} title={item.title} />
             )}
           </NavigationMenuItem>
         ))}
       </NavigationMenuList>
     </NavigationMenu>
+  );
+}
+
+function TopLevelLink({ href, title }: { href: string; title: string }) {
+  const isExternal = href.startsWith("http");
+
+  return (
+    <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
+      <Link href={href} target={isExternal ? "_blank" : undefined} rel={isExternal ? "noopener noreferrer" : undefined}>
+        {title}
+        {isExternal && <ArrowUpRight aria-hidden className="ml-1 h-3.5 w-3.5 text-muted-foreground" />}
+      </Link>
+    </NavigationMenuLink>
   );
 }
 

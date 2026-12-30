@@ -9,6 +9,9 @@ type PostPreviewProps = {
   post: Post;
 };
 
+// The post itself lists every tag; a list stays easier to scan with a few.
+const MAX_TAGS = 3;
+
 // The title link stretches over the whole card (`after:inset-0`), so the card is one big
 // target while the tags inside it remain links of their own.
 const PostPreview = ({ post }: PostPreviewProps) => {
@@ -32,10 +35,10 @@ const PostPreview = ({ post }: PostPreviewProps) => {
         </Link>
       </h2>
       <PostMeta className="mt-2" publishedDate={post.publishedDate} readTimeMinutes={post.readTimeMinutes} />
-      {post.tags && <TagList tags={post.tags} className="my-4" />}
       {post.description && (
-        <p className="line-clamp-2 text-sm leading-snug text-muted-foreground">{post.description}</p>
+        <p className="mt-3 line-clamp-2 text-sm leading-snug text-muted-foreground">{post.description}</p>
       )}
+      {post.tags && <TagList tags={post.tags.slice(0, MAX_TAGS)} className="mt-3" />}
     </article>
   );
 };

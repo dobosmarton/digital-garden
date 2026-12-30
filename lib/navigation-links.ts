@@ -8,13 +8,18 @@ const projectLinks: ContentNavItem[] = projects.map((project) => ({
   description: project.description,
 }));
 
+// A menu holding a single link would only add a click, so one project is linked directly.
+const projectsItem: NavItem =
+  projectLinks.length === 1 ? projectLinks[0] : { title: "Projects", content: projectLinks };
+
 export const navigationLinks: NavItem[] = [
   {
     title: "Blog",
     href: "/posts",
   },
   {
-    title: "Projects",
-    content: projectLinks,
+    title: "Tags",
+    href: "/tags",
   },
+  projectsItem,
 ];

@@ -12,6 +12,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { BracketLabel } from "@/components/ui/frame";
 import { Mdx } from "@/components/mdx";
 import NewsletterSubscribe from "@/components/newsletter-subscribe";
+import { NextPart } from "@/components/next-part";
 import { PostMeta } from "@/components/post-meta";
 import { PostReferencesBox } from "@/components/post-references-box";
 import { PostSeriesBox } from "@/components/post-series-box";
@@ -183,6 +184,11 @@ export default async function PostPage(props: PostProps) {
             {post.tags && <TagList tags={post.tags} />}
             <SocialShare title={post.title} url={`${BASE_URL}/${post._raw.flattenedPath}`} />
           </footer>
+          {series && (
+            <div className="not-prose">
+              <NextPart series={series} />
+            </div>
+          )}
         </article>
         {hasToc && (
           <aside className="hidden pt-[3.4rem] lg:block">
@@ -193,14 +199,14 @@ export default async function PostPage(props: PostProps) {
           </aside>
         )}
       </div>
+      <div className="container max-w-6xl">
+        <RelatedPosts post={post} />
+      </div>
       <NewsletterSubscribe
         title="Liked this post?"
         description="Get an email when I publish the next one. No spam, unsubscribe anytime."
         buttonText="Subscribe"
       />
-      <div className="container max-w-6xl">
-        <RelatedPosts currentSlug={post.slug} tags={post.tags} />
-      </div>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbsJsonLd) }} />
     </div>
