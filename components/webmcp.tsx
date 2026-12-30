@@ -6,10 +6,9 @@ import { useTheme } from "next-themes";
 
 const NAVIGATION_TIMEOUT_MS = 10_000;
 
-// The App Router commits the new URL together with the route's loading.tsx fallback
-// (marked `data-route-loading`) and streams the page and its <title> in afterwards.
-const isPageReady = (pathname: string) =>
-  window.location.pathname === pathname && document.title !== "" && !document.querySelector("[data-route-loading]");
+// The App Router commits the new URL together with the page; its <title> can follow slightly later.
+// A loading.tsx would break this: its fallback commits with the URL, before the page is there.
+const isPageReady = (pathname: string) => window.location.pathname === pathname && document.title !== "";
 
 // Resolves once `pathname` has fully rendered, or after a timeout.
 function waitForPage(pathname: string): Promise<void> {

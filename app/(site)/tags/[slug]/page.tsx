@@ -5,16 +5,27 @@ import { ArrowLeft } from "lucide-react";
 
 import { publishedPosts } from "@/lib/posts";
 import { tagUrl } from "@/lib/seo";
-import { sortPosts } from "@/lib/utils";
+import { getTagsWithCount, sortPosts } from "@/lib/utils";
 import { PageHeader } from "@/components/ui/frame";
 import { PostList } from "@/components/post-list";
 
 const getTaggedPosts = (tag: string) => publishedPosts.filter((post) => post.tags?.includes(tag));
 
-// Dynamic metadata for the page
-export async function generateMetadata(props: { params: Promise<{ slug: string }> }): Promise<Metadata> {
-  const params = await props.params;
-  const tag = params.slug;
+type Params = { slug: string };
+
+interface TagPageProps {
+  params: Promise<Params>;
+}
+
+// Pages receive the slug still URL-encoded, so a tag like "react native" arrives as "react%20native".
+const getTag = async (params: Promise<Params>) => decodeURIComponent((await params).slug);
+
+export function generateStaticParams(): Params[] {
+  return Object.keys(getTagsWithCount(publishedPosts)).map((tag) => ({ slug: tag }));
+}
+
+export async function generateMetadata(props: TagPageProps): Promise<Metadata> {
+  const tag = await getTag(props.params);
   const count = getTaggedPosts(tag).length;
   const title = `Posts tagged "${tag}"`;
   const description = `${count} post${count === 1 ? "" : "s"} about ${tag}.`;
@@ -29,9 +40,8 @@ export async function generateMetadata(props: { params: Promise<{ slug: string }
   };
 }
 
-export default async function TagPage(props: { params: Promise<{ slug: string }> }) {
-  const params = await props.params;
-  const tag = params.slug;
+export default async function TagPage(props: TagPageProps) {
+  const tag = await getTag(props.params);
 
   const posts = sortPosts(getTaggedPosts(tag));
 
