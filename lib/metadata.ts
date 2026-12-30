@@ -42,7 +42,7 @@ const siteMetadata: SiteMetaData = {
     link: "",
   },
   postsPerPage: 10,
-  postsOnHomePage: 8,
+  postsOnHomePage: 6,
   projectsOnHomePage: 4,
 };
 

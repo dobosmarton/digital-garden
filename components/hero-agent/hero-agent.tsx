@@ -18,15 +18,8 @@ const TARGETS: DetectionTarget[] = [
   { label: "headline", selector: "[data-detect=headline]", confidence: 0.97 },
   // Resting marks on the headline only: the subtitle's would stack against the headline's.
   { label: "subtitle", selector: "[data-detect=subtitle]", confidence: 0.84, resting: false, labelPlacement: "below" },
-  { label: "email_field", selector: "input[type=email]", confidence: 0.91, resting: false, labelPlacement: "inside" },
-  {
-    label: "subscribe_cta",
-    selector: "button[type=submit]",
-    confidence: 0.88,
-    resting: false,
-    labelPlacement: "below",
-  },
   // Already framed by their own borders, so no resting frame on top.
+  { label: "latest_post", selector: "[data-detect=latest-post]", confidence: 0.95, resting: false },
   { label: "agent_log", selector: "[data-detect=agent-log]", confidence: 0.99, resting: false },
   {
     label: "recommended_post",
@@ -37,11 +30,14 @@ const TARGETS: DetectionTarget[] = [
   },
 ];
 
+const OPENING_DETECTIONS = TARGETS.slice(0, 3)
+  .map(({ label, confidence }) => `${label} ${confidence}`)
+  .join(" · ");
+
 const HYPOTHESES: Record<string, string> = {
   headline: "reading the headline. it is short, they will finish",
   subtitle: "still reading. promising",
-  email_field: "considering the newsletter. not pushing it",
-  subscribe_cta: "one click from subscribing. holding very still",
+  latest_post: "going for the newest one. sensible",
   agent_log: "visitor is watching me watch them",
   recommended_post: "the pick landed. confidence +0.04",
   post_preview: "skimming the archive. maybe the pick was wrong",
@@ -89,7 +85,7 @@ function LogLine({ entry, isLast, className }: { entry: LogEntry; isLast: boolea
       <p className="min-w-0">
         <span className={TAG_COLORS[entry.tag]}>[{entry.tag}]</span>{" "}
         <span className="text-zinc-200">{entry.text.slice(0, entry.shown)}</span>
-        {isLast && <span className="ml-0.5 inline-block animate-pulse text-emerald-400">▌</span>}
+        {isLast && <span className="ml-0.5 inline-block text-emerald-400">▌</span>}
       </p>
     </div>
   );
@@ -131,7 +127,7 @@ export function HeroAgent() {
 
     store.setInstant(reducedMotion);
     store.push("observe", `frame 0001 · ${window.innerWidth}×${window.innerHeight} · ${TARGETS.length - 1} objects`);
-    store.push("detect", "headline 0.97 · email_field 0.91 · subscribe_cta 0.88");
+    store.push("detect", OPENING_DETECTIONS);
     store.push(
       "observe",
       `signals: from=${signals.from} time=${signals.time} device=${signals.device} visit=${signals.visit}`
@@ -169,19 +165,6 @@ export function HeroAgent() {
     };
   }, [store, reducedMotion]);
 
-  // Typing in the email field is noticed, never read.
-  React.useEffect(() => {
-    if (!root) return;
-    let noticed = false;
-    const onFocusIn = (event: FocusEvent) => {
-      if (noticed || !(event.target instanceof HTMLInputElement) || event.target.type !== "email") return;
-      noticed = true;
-      store.push("detect", "keystrokes in email_field. not reading them", { live: true });
-    };
-    root.addEventListener("focusin", onFocusIn);
-    return () => root.removeEventListener("focusin", onFocusIn);
-  }, [root, store]);
-
   const onDetection = (event: DetectionEvent) => {
     const now = performance.now();
     if (event.type === "lock") {
@@ -213,10 +196,7 @@ export function HeroAgent() {
         className="overflow-hidden rounded-lg border border-zinc-800 bg-zinc-950 font-mono text-[13px] shadow-2xl select-none"
       >
         <div className="flex items-center gap-2 border-b border-zinc-800 bg-zinc-900/80 px-3 py-2 text-xs text-zinc-500">
-          <span className="relative flex h-2 w-2">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60 motion-reduce:animate-none" />
-            <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
-          </span>
+          <span className="h-2 w-2 rounded-full bg-emerald-400" />
           <span className="text-zinc-300">vision-agent</span>
           <span className="hidden sm:inline">watching this page</span>
           <span className="ml-auto tabular-nums">

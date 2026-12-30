@@ -6,40 +6,31 @@ import siteMetadata from "@/lib/metadata";
 import { publishedPosts } from "@/lib/posts";
 import { sortPosts } from "@/lib/utils";
 import { SectionLabel } from "@/components/ui/frame";
-import { HeroImage } from "@/components/hero-image";
+import { FeaturedPost } from "@/components/featured-post";
+import { HomeHero } from "@/components/home-hero";
 import { Mdx } from "@/components/mdx";
 import NewsletterSubscribe from "@/components/newsletter-subscribe";
-import { PostList } from "@/components/post-list";
+import { PostRows } from "@/components/post-rows";
 
-async function getAboutPage() {
-  const aboutPage = allPages.find((page) => page.slug === "about" && page.status !== "draft");
+const findAboutPage = () => allPages.find((page) => page.slug === "about" && page.status === "published");
 
-  if (!aboutPage) {
-    null;
-  }
-
-  return aboutPage;
-}
-
-export default async function Home() {
-  const aboutPage = await getAboutPage();
-  const posts = sortPosts(publishedPosts).slice(0, siteMetadata.postsOnHomePage);
+export default function Home() {
+  const aboutPage = findAboutPage();
+  const [latestPost, ...morePosts] = sortPosts(publishedPosts).slice(0, siteMetadata.postsOnHomePage);
 
   return (
     <div className="pb-10">
-      <HeroImage
-        title="Hi, I am Marton. I build things on the internet."
-        subtitle="Welcome to my personal blog, where I write about software."
-      >
-        <SectionLabel className="mb-4">Latest posts</SectionLabel>
-        <PostList posts={posts} />
+      <HomeHero title="Hi, I am Marton." subtitle="I build things on the internet and write about software.">
+        <FeaturedPost post={latestPost} />
+        <SectionLabel className="mt-10 mb-2">More posts</SectionLabel>
+        <PostRows posts={morePosts} />
         <Link
           href="/posts"
-          className="mt-6 flex items-center py-2 text-sm text-accent-foreground underline-offset-4 hover:text-muted-foreground hover:underline"
+          className="mt-4 inline-flex items-center py-2 text-sm text-accent-foreground underline-offset-4 hover:underline"
         >
-          See all posts <ArrowRight className="ml-2 h-4 w-4" />
+          See all {publishedPosts.length} posts <ArrowRight aria-hidden className="ml-2 h-4 w-4" />
         </Link>
-      </HeroImage>
+      </HomeHero>
       <NewsletterSubscribe
         title="I also write deep dives in email"
         description="I write about software engineering — building things on the internet, working with AI, and the messy parts no one explains. New posts straight to your inbox. Unsubscribe whenever."

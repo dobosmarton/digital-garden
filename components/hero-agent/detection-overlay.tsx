@@ -50,7 +50,7 @@ const PAD = 6;
 const RETICLE_PAD = 3;
 const ATTENTION_RADIUS = 140;
 const POINTER_IDLE_MS = 2_500;
-const SCAN_MS = 1_800;
+const INTRO_STEP_MS = 1_800;
 const LOCK_LOG_MS = 450;
 const DWELL_MS = 1_400;
 const CONFIDENCE_MS = 250;
@@ -147,8 +147,10 @@ export function DetectionOverlay({
     let lock: Candidate | null = null;
     let lockSince = 0;
     let lockLogged = false;
-    let scanIndex = -1;
-    let scanAt = 0;
+    let introIndex = -1;
+    let introStepAt = 0;
+    let introDone = false;
+    let activeFrames = 0;
     let confidenceAt = 0;
     let lockConfidence = "";
     const dwelled = new Set<string>();
@@ -163,6 +165,7 @@ export function DetectionOverlay({
       pointer.clientY = event.clientY;
       pointer.lastMove = now;
       pointer.inside = true;
+      introDone = true;
       pointer.item = event.target instanceof Element ? event.target.closest(ITEM_SELECTOR) : null;
     };
     const onPointerLeave = () => {
@@ -221,6 +224,7 @@ export function DetectionOverlay({
       let next: Candidate | null = null;
       if (forced) {
         next = forced;
+        introDone = true;
       } else if (pointerLive && item && itemRect) {
         next = {
           el: item,
@@ -244,25 +248,17 @@ export function DetectionOverlay({
             next = candidate;
           }
         }
-      } else if (!reducedMotion) {
-        // Idle: cycle through the targets that are on screen.
-        const scannable = (index: number) => {
-          const candidate = candidates[index];
-          return candidate && inViewport(candidate.rect);
-        };
-        if (now - scanAt > SCAN_MS || !scannable(scanIndex)) {
-          scanAt = now;
-          const from = scanIndex;
-          scanIndex = -1;
-          for (let step = 1; step <= candidates.length; step++) {
-            const index = (from + step + candidates.length) % candidates.length;
-            if (scannable(index)) {
-              scanIndex = index;
-              break;
-            }
-          }
+      } else if (!reducedMotion && !introDone) {
+        // The intro: look at each target on screen once. It ends early when the visitor moves
+        // or the pick arrives; after that the reticle only follows the visitor.
+        if (introIndex === -1 || now - introStepAt > INTRO_STEP_MS) {
+          introStepAt = now;
+          introIndex = candidates.findIndex(
+            (candidate, index) => index > introIndex && candidate !== null && inViewport(candidate.rect)
+          );
+          introDone = introIndex === -1;
         }
-        next = scanIndex >= 0 ? candidates[scanIndex] : null;
+        next = candidates[introIndex] ?? null;
       }
 
       if (next?.el !== lock?.el) {
@@ -332,8 +328,10 @@ export function DetectionOverlay({
         emit({ type: "track", state: showCursor ? "found" : "lost", confidence: cursorConfidence });
       }
 
-      if (frame % 6 === 0 && frameRef.current) {
-        frameRef.current.textContent = String(frame).padStart(4, "0");
+      // The counter only runs while the agent is looking at something.
+      if (lock) activeFrames++;
+      if (lock && activeFrames % 6 === 0 && frameRef.current) {
+        frameRef.current.textContent = String(activeFrames).padStart(4, "0");
       }
 
       raf = requestAnimationFrame(tick);

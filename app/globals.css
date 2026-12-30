@@ -436,24 +436,10 @@ code[data-line-numbers-max-digits="3"] > [data-line]::before {
 /*
   Site backdrop (components/site-background.tsx). A fixed layer behind all content:
   - a hairline grid in 64px cells (the search modal's grid) fading out down the page
-  - a spotlight that drifts across it and lights the grid lines in the accent color; it is
-    a small moving element whose background is shifted back by the same amount, so its
-    lines stay on the page grid and only that element repaints
-  - two soft glows, accent blue and violet, floating slowly
-  - "+" ticks that blink on grid intersections
+  - a patch of that grid lit in the accent color
+  - two soft glows, accent blue and violet
+  Nothing in it moves, so the vision agent is the only thing on the home page that does.
 */
-@property --spot-x {
-  syntax: "<length-percentage>";
-  inherits: false;
-  initial-value: 10vw;
-}
-
-@property --spot-y {
-  syntax: "<length-percentage>";
-  inherits: false;
-  initial-value: 0vh;
-}
-
 .site-bg {
   --site-bg-cell: 64px;
   --site-bg-line: hsl(var(--foreground) / 0.045);
@@ -492,11 +478,11 @@ code[data-line-numbers-max-digits="3"] > [data-line]::before {
 .site-bg-grid,
 .site-bg-spot {
   position: absolute;
+  inset: 0;
   background-size: var(--site-bg-cell) var(--site-bg-cell);
 }
 
 .site-bg-grid {
-  inset: 0;
   background-image:
     linear-gradient(to right, var(--site-bg-line) 1px, transparent 1px),
     linear-gradient(to bottom, var(--site-bg-line) 1px, transparent 1px);
@@ -504,36 +490,10 @@ code[data-line-numbers-max-digits="3"] > [data-line]::before {
 }
 
 .site-bg-spot {
-  top: 0;
-  left: 0;
-  width: 36rem;
-  height: 36rem;
   background-image:
     linear-gradient(to right, var(--site-bg-lit) 1px, transparent 1px),
     linear-gradient(to bottom, var(--site-bg-lit) 1px, transparent 1px);
-  background-position: calc(var(--spot-x) * -1) calc(var(--spot-y) * -1);
-  transform: translate(var(--spot-x), var(--spot-y));
-  mask-image: radial-gradient(closest-side, black 15%, transparent);
-  animation: site-bg-sweep 34s ease-in-out infinite alternate;
-}
-
-@keyframes site-bg-sweep {
-  0% {
-    --spot-x: 4vw;
-    --spot-y: -4vh;
-  }
-  30% {
-    --spot-x: 58vw;
-    --spot-y: 2vh;
-  }
-  60% {
-    --spot-x: 34vw;
-    --spot-y: 30vh;
-  }
-  100% {
-    --spot-x: 70vw;
-    --spot-y: 16vh;
-  }
+  mask-image: radial-gradient(circle 22rem at 58% 8rem, black 15%, transparent);
 }
 
 .site-bg-glow {
@@ -548,53 +508,12 @@ code[data-line-numbers-max-digits="3"] > [data-line]::before {
   top: -38vmax;
   left: -18vmax;
   background: radial-gradient(closest-side, hsl(var(--glow)), transparent);
-  animation: site-bg-float-a 40s ease-in-out infinite alternate;
 }
 
 .site-bg-glow-b {
   top: -34vmax;
   right: -24vmax;
   background: radial-gradient(closest-side, hsl(262 83% 72%), transparent);
-  animation: site-bg-float-b 52s ease-in-out infinite alternate;
-}
-
-@keyframes site-bg-float-a {
-  to {
-    transform: translate(22vmax, 8vmax) scale(1.1);
-  }
-}
-
-@keyframes site-bg-float-b {
-  to {
-    transform: translate(-18vmax, 12vmax) scale(0.92);
-  }
-}
-
-.site-bg-tick {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 9px;
-  height: 9px;
-  color: hsl(var(--glow));
-  animation: site-bg-tick 2.6s ease-in-out both;
-}
-
-@keyframes site-bg-tick {
-  0%,
-  100% {
-    opacity: 0;
-  }
-  20%,
-  70% {
-    opacity: 0.7;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .site-bg * {
-    animation: none;
-  }
 }
 
 /*

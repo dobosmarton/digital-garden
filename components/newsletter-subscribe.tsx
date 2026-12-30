@@ -31,18 +31,15 @@ const FAILURE_TOAST = {
   variant: "destructive",
 } as const;
 
-type NewsletterFormProps = {
-  buttonText: string;
-  placeholder: string;
-  // The bordered group around the field and button. The error message renders below it,
-  // so the group never stretches.
-  groupClassName?: string;
-  rowClassName?: string;
-  header?: React.ReactNode;
-};
+// Focus lands on the whole field group: blue border and a soft ring, so the input drops its own.
+const focusRing =
+  "transition-[border-color,box-shadow] duration-200 focus-within:border-accent-foreground/50 focus-within:shadow-[0_0_0_3px_hsl(var(--accent-foreground)/0.15)]";
+// An invalid email turns the group red, focused or not.
+const invalidGroup =
+  "has-[[aria-invalid=true]]:border-destructive/60 focus-within:has-[[aria-invalid=true]]:border-destructive/60 focus-within:has-[[aria-invalid=true]]:shadow-[0_0_0_3px_hsl(var(--destructive)/0.12)]";
 
 // Plain form with native email validation; the /newsletter route re-validates server-side.
-function NewsletterForm({ buttonText, placeholder, groupClassName, rowClassName, header }: NewsletterFormProps) {
+function NewsletterForm({ buttonText }: { buttonText: string }) {
   const { toast } = useToast();
   const errorId = React.useId();
   const [invalid, setInvalid] = React.useState(false);
@@ -88,23 +85,27 @@ function NewsletterForm({ buttonText, placeholder, groupClassName, rowClassName,
         aria-hidden="true"
         className="absolute -left-[9999px] h-px w-px overflow-hidden"
       />
-      <div className={cn(groupClassName, invalidGroup)}>
-        {header}
-        <div className={cn("flex flex-col", rowClassName)}>
-          <Input
-            type="email"
-            name="email"
-            required
-            placeholder={placeholder}
-            className="min-w-0 flex-auto border-0 bg-transparent px-2 focus-visible:ring-0 focus-visible:ring-offset-0"
-            aria-invalid={invalid}
-            aria-describedby={invalid ? errorId : undefined}
-            onChange={() => setInvalid(false)}
-          />
-          <Button type="submit" disabled={isPending} className="shrink-0">
-            <Mail className="mr-2 h-4 w-4" /> {buttonText}
-          </Button>
-        </div>
+      {/* The error message renders below this group, so the group never stretches. */}
+      <div
+        className={cn(
+          "flex flex-col gap-2 rounded-md border border-foreground/10 bg-background p-1.5 sm:flex-row",
+          focusRing,
+          invalidGroup
+        )}
+      >
+        <Input
+          type="email"
+          name="email"
+          required
+          placeholder="you@example.com"
+          className="min-w-0 flex-auto border-0 bg-transparent px-2 focus-visible:ring-0 focus-visible:ring-offset-0"
+          aria-invalid={invalid}
+          aria-describedby={invalid ? errorId : undefined}
+          onChange={() => setInvalid(false)}
+        />
+        <Button type="submit" disabled={isPending} className="shrink-0">
+          <Mail className="mr-2 h-4 w-4" /> {buttonText}
+        </Button>
       </div>
       {invalid ? (
         <p id={errorId} className="mt-2 flex items-center gap-1.5 text-sm text-destructive">
@@ -113,24 +114,6 @@ function NewsletterForm({ buttonText, placeholder, groupClassName, rowClassName,
         </p>
       ) : null}
     </form>
-  );
-}
-
-// Focus lands on the whole field group: blue border and a soft ring, so the input drops its own.
-const focusRing =
-  "transition-[border-color,box-shadow] duration-200 focus-within:border-accent-foreground/50 focus-within:shadow-[0_0_0_3px_hsl(var(--accent-foreground)/0.15)]";
-// An invalid email turns the group red, focused or not.
-const invalidGroup =
-  "has-[[aria-invalid=true]]:border-destructive/60 focus-within:has-[[aria-invalid=true]]:border-destructive/60 focus-within:has-[[aria-invalid=true]]:shadow-[0_0_0_3px_hsl(var(--destructive)/0.12)]";
-
-function FieldGroup({ buttonText, placeholder }: { buttonText: string; placeholder: string }) {
-  return (
-    <NewsletterForm
-      buttonText={buttonText}
-      placeholder={placeholder}
-      groupClassName={cn("rounded-md border border-foreground/10 bg-background", focusRing)}
-      rowClassName="gap-2 p-1.5 sm:flex-row"
-    />
   );
 }
 
@@ -155,7 +138,7 @@ const NewsletterSubscribe = ({
               {description && <p className="mt-3 text-muted-foreground">{description}</p>}
             </div>
             <div>
-              <FieldGroup buttonText={buttonText} placeholder="you@example.com" />
+              <NewsletterForm buttonText={buttonText} />
               {siteMetadata.newsletterUrl && (
                 <Link
                   href={siteMetadata.newsletterUrl}
@@ -170,33 +153,6 @@ const NewsletterSubscribe = ({
         </div>
       </div>
     </section>
-  );
-};
-
-// The hero's subscribe box: a header strip over the field and button, focus on the whole cell.
-export const NewsletterSubscribeInline = ({
-  label = "Newsletter",
-  caption,
-  buttonText,
-  placeholder = "you@example.com",
-  className,
-  ...props
-}: {
-  label?: string;
-  caption?: string;
-  buttonText: string;
-  placeholder?: string;
-} & React.HTMLAttributes<HTMLDivElement>) => {
-  return (
-    <div className={cn("w-full", className)} {...props}>
-      <NewsletterForm
-        buttonText={buttonText}
-        placeholder={placeholder}
-        groupClassName={cn(cellClass, focusRing)}
-        rowClassName="gap-2 p-2 sm:flex-row"
-        header={<CellHeader label={label} aside={caption} />}
-      />
-    </div>
   );
 };
 
@@ -215,7 +171,7 @@ export const NewsletterSubscribeCompact = ({
         <h3 className="font-heading text-lg font-semibold">{title}</h3>
         {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
         <div className="mt-4">
-          <FieldGroup buttonText={buttonText} placeholder="you@example.com" />
+          <NewsletterForm buttonText={buttonText} />
         </div>
       </div>
     </aside>
