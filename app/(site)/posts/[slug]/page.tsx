@@ -1,9 +1,8 @@
 import { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { PostSeries, SeriesItem } from "@/types";
-import { allPosts } from "contentlayer/generated";
-import { format, parseISO } from "date-fns";
+import type { PostHeading, PostSeries } from "@/types";
+import { allPosts, type Post } from "contentlayer/generated";
 import { ArrowLeft } from "lucide-react";
 
 import { BASE_URL, defaultAuthor } from "@/lib/metadata";
@@ -12,11 +11,13 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { BracketLabel } from "@/components/ui/frame";
 import { Mdx } from "@/components/mdx";
 import NewsletterSubscribe from "@/components/newsletter-subscribe";
+import { PostMeta } from "@/components/post-meta";
 import { PostReferencesBox } from "@/components/post-references-box";
 import { PostSeriesBox } from "@/components/post-series-box";
 import { RelatedPosts } from "@/components/related-posts";
 import { SocialShare } from "@/components/social-share";
 import { TableOfContents } from "@/components/table-of-contents";
+import { TagList } from "@/components/tag-list";
 
 type Params = { slug: string };
 
@@ -24,36 +25,28 @@ interface PostProps {
   params: Promise<Params>;
 }
 
-async function getPostFromParams(params: Params): Promise<any> {
-  const post = allPosts.find((post) => post.slug === params.slug);
+const findPost = (slug: string) => allPosts.find((post) => post.slug === slug);
 
-  if (!post) {
-    null;
-  }
+// The post's series with all of its parts in order, for the series box.
+function getSeries({ slug, series }: Post): PostSeries | undefined {
+  if (!series) return undefined;
 
-  if (post?.series) {
-    const seriesPosts: SeriesItem[] = allPosts
-      .filter((p) => p.series?.title === post.series?.title)
-      .sort((a, b) => Number(a.series!.order) - Number(b.series!.order))
-      .map((p) => {
-        return {
-          title: p.title,
-          slug: p.slug,
-          status: p.status,
-          isCurrent: p.slug === post.slug,
-        };
-      });
-    if (seriesPosts.length > 0) {
-      return { ...post, series: { ...post.series, posts: seriesPosts } as PostSeries };
-    }
-  }
+  const parts = allPosts
+    .filter((post) => post.series?.title === series.title)
+    .sort((a, b) => (a.series?.order ?? 0) - (b.series?.order ?? 0))
+    .map((post) => ({
+      title: post.title,
+      slug: post.slug,
+      status: post.status,
+      isCurrent: post.slug === slug,
+    }));
 
-  return post;
+  return { ...series, posts: parts };
 }
 
 export async function generateMetadata(props: PostProps): Promise<Metadata> {
-  const params = await props.params;
-  const post = await getPostFromParams(params);
+  const { slug } = await props.params;
+  const post = findPost(slug);
 
   if (!post) {
     return {};
@@ -62,7 +55,7 @@ export async function generateMetadata(props: PostProps): Promise<Metadata> {
   const url = postUrl(post.slug);
   const publishedTime = new Date(post.publishedDate).toISOString();
   const modifiedTime = post.lastUpdatedDate ? new Date(post.lastUpdatedDate).toISOString() : publishedTime;
-  const authorName = post?.author?.name || defaultAuthor.name;
+  const authorName = post.author?.name || defaultAuthor.name;
   const coverImages = post.coverImage
     ? [{ url: post.coverImage, width: 1200, height: 630, alt: post.title }]
     : undefined;
@@ -103,8 +96,8 @@ export async function generateStaticParams(): Promise<Params[]> {
 }
 
 export default async function PostPage(props: PostProps) {
-  const params = await props.params;
-  const post = await getPostFromParams(params);
+  const { slug } = await props.params;
+  const post = findPost(slug);
 
   if (!post || (process.env.NODE_ENV === "development" && post.status !== "published")) {
     notFound();
@@ -127,14 +120,15 @@ export default async function PostPage(props: PostProps) {
     { name: post.title, url: postUrl(post.slug) },
   ]);
 
-  const published = format(parseISO(post.publishedDate), "LLLL d, yyyy");
-  const updated = post.lastUpdatedDate && format(parseISO(post.lastUpdatedDate), "LLLL d, yyyy");
-  const hasToc = post.headings.length > 1;
+  const series = getSeries(post);
+  // Computed fields come out of contentlayer as untyped JSON.
+  const headings: PostHeading[] = post.headings;
+  const hasToc = headings.length > 1;
 
   return (
     <div className="pb-10">
-      <div className="mx-auto grid w-full max-w-[60rem] grid-cols-1 px-5 pt-6 sm:px-8 xl:grid-cols-[minmax(0,40rem)_13rem] xl:justify-between xl:gap-x-16">
-        <article>
+      <div className="container grid max-w-6xl grid-cols-1 pt-6 lg:grid-cols-[minmax(0,40rem)_13rem] lg:justify-between lg:gap-x-16">
+        <article className="max-w-[40rem] min-w-0">
           <header className="not-prose mb-10">
             <Link
               href="/posts"
@@ -143,7 +137,7 @@ export default async function PostPage(props: PostProps) {
               <ArrowLeft size={12} aria-hidden="true" />
               All posts
             </Link>
-            <h1 className="mt-6 font-heading text-[2.1rem] leading-[1.12] font-bold tracking-tight text-balance text-slate-950 sm:text-[2.6rem] dark:text-slate-50">
+            <h1 className="mt-6 font-heading text-[2.1rem] leading-[1.12] font-bold tracking-tight text-balance text-foreground sm:text-[2.6rem]">
               {post.title}
             </h1>
             {post.description && (
@@ -151,37 +145,30 @@ export default async function PostPage(props: PostProps) {
                 {post.description}
               </p>
             )}
-            <p className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 border-y border-foreground/10 py-2.5 font-mono text-[11px] tracking-wider text-muted-foreground uppercase">
-              <time dateTime={post.publishedDate}>{published}</time>
-              {updated && (
-                <>
-                  <span aria-hidden>·</span>
-                  <span>
-                    Updated <time dateTime={post.lastUpdatedDate}>{updated}</time>
-                  </span>
-                </>
-              )}
-              <span aria-hidden>·</span>
-              <span className="text-accent-foreground">{post.readTimeMinutes} min read</span>
-            </p>
+            <PostMeta
+              publishedDate={post.publishedDate}
+              lastUpdatedDate={post.lastUpdatedDate}
+              readTimeMinutes={post.readTimeMinutes}
+              className="mt-6 border-y border-foreground/10 py-2.5"
+            />
           </header>
           {hasToc && (
-            <div className="not-prose mb-10 xl:hidden">
+            <div className="not-prose mb-10 lg:hidden">
               <Accordion type="single" collapsible className="border-y border-foreground/10">
                 <AccordionItem value="table-of-contents" className="border-b-0">
                   <AccordionTrigger headingLevel="h2" className="py-3 text-sm hover:no-underline">
                     <BracketLabel>Contents</BracketLabel>
                   </AccordionTrigger>
                   <AccordionContent>
-                    <TableOfContents chapters={post.headings} />
+                    <TableOfContents chapters={headings} />
                   </AccordionContent>
                 </AccordionItem>
               </Accordion>
             </div>
           )}
-          {post?.series && (
+          {series && (
             <div className="not-prose">
-              <PostSeriesBox data={post.series} />
+              <PostSeriesBox data={series} />
             </div>
           )}
           <div className="article prose dark:prose-invert">
@@ -193,31 +180,15 @@ export default async function PostPage(props: PostProps) {
             </div>
           )}
           <footer className="not-prose mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-foreground/10 pt-6">
-            {post.tags && (
-              <ul className="flex flex-wrap gap-2 text-sm">
-                {post.tags.map((tag: string) => (
-                  <li key={tag}>
-                    <Link
-                      href={`/tags/${tag}`}
-                      className="inline-block rounded-full border border-foreground/10 px-3 py-1 text-muted-foreground transition-colors hover:border-accent-foreground/40 hover:text-accent-foreground"
-                    >
-                      {tag}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-            <SocialShare
-              text={`${post.title} via ${defaultAuthor.handle}`}
-              url={`${BASE_URL}/${post._raw.flattenedPath}`}
-            />
+            {post.tags && <TagList tags={post.tags} />}
+            <SocialShare title={post.title} url={`${BASE_URL}/${post._raw.flattenedPath}`} />
           </footer>
         </article>
         {hasToc && (
-          <aside className="hidden pt-[3.4rem] xl:block">
+          <aside className="hidden pt-[3.4rem] lg:block">
             <div className="sticky top-28 max-h-[calc(100vh-8rem)] overflow-y-auto">
               <BracketLabel className="mb-3 block">On this page</BracketLabel>
-              <TableOfContents chapters={post.headings} />
+              <TableOfContents chapters={headings} />
             </div>
           </aside>
         )}
@@ -227,7 +198,7 @@ export default async function PostPage(props: PostProps) {
         description="Get an email when I publish the next one. No spam, unsubscribe anytime."
         buttonText="Subscribe"
       />
-      <div className="container w-full lg:max-w-6xl">
+      <div className="container max-w-6xl">
         <RelatedPosts currentSlug={post.slug} tags={post.tags} />
       </div>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }} />

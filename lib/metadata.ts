@@ -7,12 +7,12 @@ export const BASE_URL =
   (process.env.VERCEL_ENV === "production" && process.env.VERCEL_PROJECT_PRODUCTION_URL
     ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
     : process.env.VERCEL_URL
-    ? `https://${process.env.VERCEL_URL}`
-    : `http://localhost:${process.env.PORT || 3000}`);
+      ? `https://${process.env.VERCEL_URL}`
+      : `http://localhost:${process.env.PORT || 3000}`);
 
 export const defaultAuthor: AuthorType = {
   name: "Marton Dobos",
-  handle: "@martondobos",
+  handle: "@marton_dobos",
   socialProfiles,
   email: "martondobos92@gmail.com",
   website: "https://martondobos.com",
@@ -25,7 +25,7 @@ export const defaultAuthor: AuthorType = {
 };
 
 const defaultTitle = `${defaultAuthor.name}'s Blog`;
-const defaultDescription = `I'm ${defaultAuthor.name}. I build staff on the internet.`;
+const defaultDescription = `I'm ${defaultAuthor.name}. I build stuff on the internet.`;
 
 const siteMetadata: SiteMetaData = {
   analyticsProvider: "vercel",

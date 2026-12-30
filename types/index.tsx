@@ -57,10 +57,9 @@ export type SeriesItem = {
 
 export type PostSeries = Series & { posts: SeriesItem[] };
 
-export type PostWithSeries = Omit<Post, "series"> & { series: PostSeries };
-
 export type SocialProfile = {
   name: string;
+  label: string;
   link: string;
 };
 

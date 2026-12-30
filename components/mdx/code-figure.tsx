@@ -1,7 +1,6 @@
 import * as React from "react";
 import { Copy } from "lucide-react";
 
-import { ArtifactFrame } from "@/components/ui/artifact-frame";
 import { CellHeader } from "@/components/ui/frame";
 import { CopyButton } from "@/components/copy-button";
 
@@ -31,31 +30,28 @@ export function CodeFigure({ children, ...props }: React.ComponentProps<"figure"
   const body = parts.filter((part) => part !== title);
   const language = String(pre?.props["data-language"] ?? "plaintext");
   const code = textOf(pre?.props.children).replace(/\n$/, "");
-  const lines = code.split("\n").length;
 
   return (
-    <ArtifactFrame label="Code" meta={lines === 1 ? "1 line" : `${lines} lines`}>
-      <figure {...props}>
-        <CellHeader
-          label={LANGUAGE_LABELS[language] ?? language}
-          aside={
-            <>
-              {title && <span className="truncate">{textOf(title.props.children)}</span>}
-              <CopyButton
-                copyText={code}
-                variant="ghost"
-                size="sm"
-                aria-label="Copy code"
-                className="h-6 shrink-0 gap-1.5 px-1.5 font-mono text-[11px] font-normal text-muted-foreground hover:bg-transparent hover:text-accent-foreground"
-              >
-                <Copy className="h-3 w-3" aria-hidden="true" />
-                Copy
-              </CopyButton>
-            </>
-          }
-        />
-        {body}
-      </figure>
-    </ArtifactFrame>
+    <figure {...props}>
+      <CellHeader
+        label={LANGUAGE_LABELS[language] ?? language}
+        aside={
+          <>
+            {title && <span className="truncate">{textOf(title.props.children)}</span>}
+            <CopyButton
+              copyText={code}
+              variant="ghost"
+              size="sm"
+              aria-label="Copy code"
+              className="h-6 shrink-0 gap-1.5 px-1.5 font-mono text-[11px] font-normal text-muted-foreground hover:bg-transparent hover:text-accent-foreground"
+            >
+              <Copy className="h-3 w-3" aria-hidden="true" />
+              Copy
+            </CopyButton>
+          </>
+        }
+      />
+      {body}
+    </figure>
   );
 }

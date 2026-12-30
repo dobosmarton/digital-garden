@@ -49,7 +49,7 @@ const CommandDialog = ({ children, filter, ...props }: CommandDialogProps) => {
     <Dialog {...props}>
       <DialogContent className="overflow-visible border-0 bg-transparent p-0 shadow-none max-sm:mt-3 max-sm:w-[calc(100%-1.5rem)]">
         <ModalBackdrop />
-        <Corners className="text-accent-foreground" />
+        <Corners className="text-glow" />
         <Command
           filter={filter}
           className="rounded-lg border border-foreground/10 bg-card shadow-2xl [&_[cmdk-group]:not([hidden])_~[cmdk-group]]:pt-0 [&_[cmdk-input-wrapper]_svg]:h-5 [&_[cmdk-input-wrapper]_svg]:w-5 [&_[cmdk-item]_svg]:h-5 [&_[cmdk-item]_svg]:w-5 **:[[cmdk-group-heading]]:px-2 **:[[cmdk-group-heading]]:font-medium **:[[cmdk-group-heading]]:text-muted-foreground **:[[cmdk-group]]:px-2 **:[[cmdk-input]]:h-12 **:[[cmdk-item]]:px-2 **:[[cmdk-item]]:py-3"

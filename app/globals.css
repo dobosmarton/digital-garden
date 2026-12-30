@@ -12,8 +12,9 @@
 
 @utility container {
   margin-inline: auto;
-  padding-inline: 2rem;
+  padding-inline: 1.25rem;
   @media (width >= --theme(--breakpoint-sm)) {
+    padding-inline: 2rem;
     max-width: none;
   }
   @media (width >= 1400px) {
@@ -56,12 +57,15 @@
   --color-popover: hsl(var(--popover));
   --color-popover-foreground: hsl(var(--popover-foreground));
 
+  --color-glow: hsl(var(--glow));
+
   --color-card: hsl(var(--card));
   --color-card-foreground: hsl(var(--card-foreground));
 
+  /* One corner radius for cards, buttons, fields and media; sm is for small marks inside them. */
   --radius-lg: var(--radius);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: var(--radius);
+  --radius-sm: calc(var(--radius) - 2px);
 
   --animate-accordion-down: accordion-down 0.2s ease-out;
   --animate-accordion-up: accordion-up 0.2s ease-out;
@@ -128,7 +132,7 @@
     --background: 0 0% 100%;
     --foreground: 222.2 84% 4.9%;
     --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    --muted-foreground: 215 16% 40%;
     --popover: 0 0% 100%;
     --popover-foreground: 222.2 84% 4.9%;
     --card: 0 0% 100%;
@@ -140,11 +144,15 @@
     --secondary: 210 40% 96.1%;
     --secondary-foreground: 222.2 47.4% 11.2%;
     --accent: 210 40% 96.1%;
-    --accent-foreground: 223 94% 66%;
+    /* The one accent: links, labels, focus. Dark enough for small text on every light surface. */
+    --accent-foreground: 221 83% 45%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 40% 98%;
-    --ring: 215 20.2% 65.1%;
+    --ring: 221 83% 45%;
     --radius: 0.3rem;
+    /* Decorative light (backdrop, the header's "+" marks and progress line): softer than the
+       accent, never used for text */
+    --glow: 223 94% 66%;
 
     /* Chart series (validated for CVD separation on the light surface) */
     --chart-1: #2a78d6;
@@ -156,25 +164,26 @@
   }
 
   .dark {
-    --background: 222.2 84% 4.9%;
+    /* Surfaces get lighter as they come forward: page, then cards, then hovered or selected parts */
+    --background: 221 39% 11%;
     --foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 17.5%;
+    --muted: 217 33% 20%;
     --muted-foreground: 215 20.2% 65.1%;
-    --popover: 222.2 84% 4.9%;
+    --popover: 219 33% 15%;
     --popover-foreground: 210 40% 98%;
-    --card: 222.2 84% 4.9%;
+    --card: 219 33% 15%;
     --card-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
+    --border: 217 30% 24%;
+    --input: 217 30% 24%;
     --primary: 210 40% 98%;
     --primary-foreground: 222.2 47.4% 11.2%;
-    --secondary: 217.2 32.6% 17.5%;
+    --secondary: 217 33% 22%;
     --secondary-foreground: 210 40% 98%;
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 223 94% 66%;
+    --accent: 217 33% 22%;
+    --accent-foreground: 213 94% 72%;
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 85.7% 97.3%;
-    --ring: 217.2 32.6% 17.5%;
+    --ring: 213 94% 72%;
 
     /* Chart series, re-stepped and validated against the dark surface */
     --chart-1: #3987e5;
@@ -242,12 +251,12 @@ code[data-line-numbers-max-digits="3"] > [data-line]::before {
 .article {
   --article-ink: hsl(222 47% 11%);
   --article-text: hsl(217 33% 17%);
-  --article-muted: hsl(215 16% 42%);
+  --article-muted: hsl(var(--muted-foreground));
   --article-rule: hsl(214 32% 89%);
   --article-strong-rule: hsl(215 20% 72%);
   --article-code-bg: hsl(213 27% 94%);
   --article-row: hsl(222 47% 11% / 5%);
-  --article-link: hsl(221 83% 45%);
+  --article-link: hsl(var(--accent-foreground));
 
   max-width: none;
   font-family: var(--font-serif);
@@ -268,12 +277,10 @@ code[data-line-numbers-max-digits="3"] > [data-line]::before {
 .dark .article {
   --article-ink: hsl(210 40% 98%);
   --article-text: hsl(213 27% 84%);
-  --article-muted: hsl(215 20% 65%);
   --article-rule: hsl(217 33% 20%);
   --article-strong-rule: hsl(215 20% 40%);
   --article-code-bg: hsl(217 33% 17%);
   --article-row: hsl(0 0% 100% / 5%);
-  --article-link: hsl(213 94% 72%);
 }
 
 .article p,
@@ -405,7 +412,7 @@ code[data-line-numbers-max-digits="3"] > [data-line]::before {
   margin: 1.6em 0;
   overflow: hidden;
   border: 1px solid hsl(var(--foreground) / 0.1);
-  border-radius: 0.5rem;
+  border-radius: var(--radius);
   background: hsl(var(--card));
 }
 
@@ -413,7 +420,7 @@ code[data-line-numbers-max-digits="3"] > [data-line]::before {
   font-family: var(--font-mono);
   font-size: 0.78em;
   line-height: 1.65;
-  border-radius: 0.6rem;
+  border-radius: var(--radius);
   padding: 1.1em 1.25em;
   margin: 1.6em 0;
 }
@@ -450,7 +457,7 @@ code[data-line-numbers-max-digits="3"] > [data-line]::before {
 .site-bg {
   --site-bg-cell: 64px;
   --site-bg-line: hsl(var(--foreground) / 0.045);
-  --site-bg-lit: hsl(var(--accent-foreground) / 0.24);
+  --site-bg-lit: hsl(var(--glow) / 0.24);
   --site-bg-glow: 0.16;
   position: fixed;
   inset: 0;
@@ -461,12 +468,12 @@ code[data-line-numbers-max-digits="3"] > [data-line]::before {
 
 .dark .site-bg {
   --site-bg-line: hsl(var(--foreground) / 0.05);
-  --site-bg-lit: hsl(var(--accent-foreground) / 0.32);
+  --site-bg-lit: hsl(var(--glow) / 0.32);
   --site-bg-glow: 0.2;
 }
 
 /* Grid, spotlight and ticks; on reading pages the band holding the article and its table of
-   contents is masked out so no line runs under the text. The post layout is 60rem wide. */
+   contents is masked out so no line runs under the text. The content column is 72rem wide. */
 .site-bg-lines {
   position: absolute;
   inset: 0;
@@ -475,10 +482,10 @@ code[data-line-numbers-max-digits="3"] > [data-line]::before {
 .site-bg-reading .site-bg-lines {
   mask-image: linear-gradient(
     to right,
-    black calc(50% - 36rem),
-    transparent calc(50% - 31rem),
-    transparent calc(50% + 31rem),
-    black calc(50% + 36rem)
+    black calc(50% - 41rem),
+    transparent calc(50% - 36rem),
+    transparent calc(50% + 36rem),
+    black calc(50% + 41rem)
   );
 }
 
@@ -540,7 +547,7 @@ code[data-line-numbers-max-digits="3"] > [data-line]::before {
 .site-bg-glow-a {
   top: -38vmax;
   left: -18vmax;
-  background: radial-gradient(closest-side, hsl(var(--accent-foreground)), transparent);
+  background: radial-gradient(closest-side, hsl(var(--glow)), transparent);
   animation: site-bg-float-a 40s ease-in-out infinite alternate;
 }
 
@@ -569,7 +576,7 @@ code[data-line-numbers-max-digits="3"] > [data-line]::before {
   left: 0;
   width: 9px;
   height: 9px;
-  color: hsl(var(--accent-foreground));
+  color: hsl(var(--glow));
   animation: site-bg-tick 2.6s ease-in-out both;
 }
 
@@ -607,7 +614,7 @@ code[data-line-numbers-max-digits="3"] > [data-line]::before {
       left: 1rem;
       display: block;
       height: 1px;
-      background: hsl(var(--accent-foreground));
+      background: hsl(var(--glow));
       transform-origin: left;
       pointer-events: none;
       animation: header-progress linear both;
@@ -660,11 +667,12 @@ code[data-line-numbers-max-digits="3"] > [data-line]::before {
 }
 
 /*
-  Post artifacts (tables, code, charts, images, video) sit inside a detector frame: a thin
+  Visual artifacts in posts (charts, diagrams, images, video) sit inside a detector frame: a thin
   outline with "+" corner marks around the artifact alone. Underneath sits the label naming
   what it holds, then any caption, like the detection frames on the home page. The frame
   turns blue on hover, as if the detector locked on. Markup: components/ui/artifact-frame.tsx.
-  Rules match anywhere (the post's series box sits outside .article); :is(.article, body)
+  Code and tables carry their own header strip instead, so long tutorials stay calm to read.
+  Rules match anywhere (standalone pages render MDX outside .article); :is(.article, body)
   gives them enough weight to beat the article's own figure and figcaption rules.
 */
 .article .artifact {
@@ -675,7 +683,7 @@ code[data-line-numbers-max-digits="3"] > [data-line]::before {
   position: relative;
   padding: 5px;
   border: 1px solid hsl(var(--foreground) / 0.12);
-  border-radius: 0.375rem;
+  border-radius: var(--radius);
   color: hsl(var(--foreground) / 0.3);
   transition:
     border-color 200ms,
@@ -745,13 +753,16 @@ code[data-line-numbers-max-digits="3"] > [data-line]::before {
   columns are right-aligned in markdown with `---:`.
 */
 .article .table-scroll {
+  margin: 1.6em 0;
   overflow-x: auto;
   border: 1px solid hsl(var(--foreground) / 0.1);
-  border-radius: 0.375rem;
+  border-radius: var(--radius);
   background: hsl(var(--card));
 }
 
 .article table {
+  /* In rem: header and body text differ in size, and em padding would push their columns apart. */
+  --table-cell-x: 1rem;
   margin: 0;
   width: 100%;
   border-collapse: collapse;
@@ -774,12 +785,12 @@ code[data-line-numbers-max-digits="3"] > [data-line]::before {
   color: var(--article-muted);
   vertical-align: bottom;
   white-space: nowrap;
-  padding: 0.85em 1.15em;
+  padding: 0.7rem var(--table-cell-x);
 }
 
 .article td {
   vertical-align: top;
-  padding: 0.8em 1.15em;
+  padding: 0.8em var(--table-cell-x);
 }
 
 .article :is(th, td):not([align]) {
@@ -850,7 +861,7 @@ code[data-line-numbers-max-digits="3"] > [data-line]::before {
 }
 
 .article img {
-  border-radius: 0.5rem;
+  border-radius: var(--radius);
 }
 
 /* "Show the data" disclosure under a chart */
@@ -870,7 +881,7 @@ code[data-line-numbers-max-digits="3"] > [data-line]::before {
   color: var(--article-ink);
 }
 
-.article details .artifact {
+.article details .table-scroll {
   margin-top: 0.75em;
 }
 

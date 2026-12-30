@@ -12,6 +12,18 @@ export type Props = {
   tools: ToolReferenceData[];
 };
 
+// Notes come from frontmatter as plain strings; text between backticks is code.
+const renderNote = (note: string) =>
+  note.split("`").map((part, i) =>
+    i % 2 === 1 ? (
+      <code key={i} className="font-mono text-[0.9em]">
+        {part}
+      </code>
+    ) : (
+      part
+    )
+  );
+
 export const PostReferencesBox = ({ tools }: Props) => {
   const resolved = tools
     .map((ref) => {
@@ -42,7 +54,7 @@ export const PostReferencesBox = ({ tools }: Props) => {
               {tool.name}
               <ExternalLink size={12} aria-hidden="true" className="text-muted-foreground" />
             </a>
-            <p className="mt-0.5 text-sm leading-snug text-muted-foreground">{tool.note}</p>
+            <p className="mt-0.5 text-sm leading-snug text-muted-foreground">{renderNote(tool.note)}</p>
           </li>
         ))}
       </ul>

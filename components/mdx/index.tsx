@@ -27,6 +27,7 @@ import { ToolTrace } from "./tool-trace";
 import { YouTubeVideo } from "./youtube-video";
 
 // Bare <Image> in posts: framed like the other artifacts, labelled with its alt text and format.
+// Animated AVIFs need `unoptimized`: the image optimizer rejects them with a 400.
 function FramedImage(props: ImageProps) {
   const label = typeof props.alt === "string" && props.alt ? props.alt : "Image";
   return (

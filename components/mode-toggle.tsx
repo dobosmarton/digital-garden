@@ -4,32 +4,69 @@ import { useSyncExternalStore } from "react";
 import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 
+import { cn } from "@/lib/utils";
+
+type Theme = "light" | "dark";
+
+const buttonClass =
+  "group flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-foreground/10 bg-card text-muted-foreground transition-colors hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden";
+
+const labelFor = (theme: Theme) => `Switch to ${theme} theme`;
+
 const noopSubscribe = () => () => {};
 
-export function ModeToggle() {
-  // false during SSR and hydration, true on the client: the theme is only known client-side.
-  const mounted = useSyncExternalStore(
+// false during SSR and hydration, true on the client.
+const useMounted = () =>
+  useSyncExternalStore(
     noopSubscribe,
     () => true,
     () => false
   );
-  const { setTheme, theme } = useTheme();
 
-  if (!mounted) {
-    return null;
-  }
+// The theme a click switches to, or null until the client knows which one is on screen.
+function useNextTheme() {
+  const mounted = useMounted();
+  // `theme` can be "system"; the resolved one is what is on screen.
+  const { setTheme, resolvedTheme } = useTheme();
+  const opposite: Theme = resolvedTheme === "dark" ? "light" : "dark";
+
+  return { nextTheme: mounted ? opposite : null, switchTheme: () => setTheme(opposite) };
+}
+
+function ThemeIcon({ theme }: { theme: Theme }) {
+  return theme === "light" ? (
+    <Sun aria-hidden className="h-4 w-4 duration-300 group-hover:rotate-180" />
+  ) : (
+    <Moon aria-hidden className="h-4 w-4 duration-300 group-hover:rotate-360" />
+  );
+}
+
+// The square icon button in the header.
+export function ModeToggle({ className }: { className?: string }) {
+  const { nextTheme, switchTheme } = useNextTheme();
+  if (!nextTheme) return null;
+
+  return (
+    <button type="button" onClick={switchTheme} className={cn(buttonClass, className)}>
+      <ThemeIcon theme={nextTheme} />
+      <span className="sr-only">{labelFor(nextTheme)}</span>
+    </button>
+  );
+}
+
+// The full-width button with a visible label in the phone menu.
+export function ModeToggleRow() {
+  const { nextTheme, switchTheme } = useNextTheme();
+  if (!nextTheme) return null;
 
   return (
     <button
-      onClick={() => setTheme(theme === "light" ? "dark" : "light")}
-      className="group hidden h-9 w-9 shrink-0 items-center justify-center rounded-md border border-foreground/10 bg-card text-muted-foreground transition-colors hover:text-accent-foreground sm:flex"
+      type="button"
+      onClick={switchTheme}
+      className={cn(buttonClass, "h-11 w-full gap-2 text-sm font-medium text-foreground")}
     >
-      <span className="sr-only">Toggle dark/light mode</span>
-      {theme !== "dark" ? (
-        <Moon className="h-4 w-4 duration-300 group-hover:rotate-360" />
-      ) : (
-        <Sun className="h-4 w-4 duration-300 group-hover:rotate-180" />
-      )}
+      <ThemeIcon theme={nextTheme} />
+      {labelFor(nextTheme)}
     </button>
   );
 }

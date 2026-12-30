@@ -41,7 +41,7 @@ export const RelatedPosts = ({ currentSlug, tags = [], limit = 3 }: RelatedPosts
               className={cn(cellClass, cellHoverClass, "group flex h-full flex-col no-underline")}
             >
               <div className="p-4">
-                <h3 className="m-0 text-base font-semibold text-foreground transition-colors group-hover:text-accent-foreground">
+                <h3 className="m-0 font-heading text-lg leading-snug font-bold text-foreground transition-colors group-hover:text-accent-foreground">
                   {post.title}
                 </h3>
                 {post.description && (

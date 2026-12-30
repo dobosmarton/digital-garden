@@ -1,33 +1,19 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { ArrowUp } from "lucide-react";
 
+import { useScrolledPast } from "@/lib/scroll";
+import { useScrollChromeVisible } from "@/lib/scroll-chrome";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 
-const SCROLL_OFFSET: number = 1550;
+const SHOW_AFTER = 1550;
+
+const scrollToTop = () => window.scrollTo({ top: 0, behavior: "smooth" });
 
 export const BackTopButton = () => {
-  let [show, setShow] = useState(false);
-
-  const handleClick = (e: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
-    e.preventDefault();
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth",
-    });
-  };
-
-  useEffect(() => {
-    let handleWindowScroll = () => {
-      if (window.scrollY > SCROLL_OFFSET) setShow(true);
-      else setShow(false);
-    };
-
-    window.addEventListener("scroll", handleWindowScroll);
-    return () => window.removeEventListener("scroll", handleWindowScroll);
-  }, []);
+  const farDown = useScrolledPast(SHOW_AFTER);
+  const chromeVisible = useScrollChromeVisible();
 
   return (
     <Button
@@ -35,9 +21,11 @@ export const BackTopButton = () => {
       size="icon"
       aria-label="Scroll To Top"
       type="button"
-      onClick={handleClick}
+      onClick={scrollToTop}
       className={cn(
-        show ? "flex" : "hidden",
+        farDown ? "flex" : "hidden",
+        // Phones: leaves together with the bottom bar, so nothing covers the text while reading.
+        !chromeVisible && "max-sm:hidden",
         "fixed right-6 bottom-24 z-50 rounded-full border-foreground/10 bg-card text-muted-foreground shadow-sm hover:bg-card hover:text-accent-foreground sm:right-8 sm:bottom-8"
       )}
     >

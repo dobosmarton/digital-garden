@@ -21,32 +21,13 @@ export const calculateReadingTime = (text: string): number => {
   return readTime;
 };
 
-export const getTagsWithCount = (posts: Post[]) =>
-  posts.reduce((acc: any, post: Post) => {
-    post.tags?.forEach((tag: any) => {
-      if (acc[tag]) {
-        acc[tag] += 1;
-      } else {
-        acc[tag] = 1;
-      }
-    });
-    return acc;
-  }, {});
-
-export function debounce<T extends (...args: any[]) => any>(func: T, wait: number, immediate?: boolean) {
-  let timeout: ReturnType<typeof setTimeout> | null;
-  return function (this: ThisParameterType<T>, ...args: Parameters<T>) {
-    const context = this;
-    const later = function () {
-      timeout = null;
-      if (!immediate) func.apply(context, args);
-    };
-    const callNow = immediate && !timeout;
-    clearTimeout(timeout!);
-    timeout = setTimeout(later, wait);
-    if (callNow) func.apply(context, args);
-  };
-}
+export const getTagsWithCount = (posts: Post[]): Record<string, number> => {
+  const counts: Record<string, number> = {};
+  for (const tag of posts.flatMap((post) => post.tags ?? [])) {
+    counts[tag] = (counts[tag] ?? 0) + 1;
+  }
+  return counts;
+};
 
 export const sortByDate = (a: Post, b: Post) =>
   compareDesc(new Date(a.lastUpdatedDate || a.publishedDate), new Date(b.lastUpdatedDate || b.publishedDate));

@@ -1,13 +1,14 @@
 "use client";
 
-import React, { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Rocket } from "lucide-react";
 
 import siteMetadata, { defaultAuthor } from "@/lib/metadata";
-import { cn, debounce } from "@/lib/utils";
+import { useScrolledPast } from "@/lib/scroll";
+import { showScrollChrome, useScrollChromeVisible } from "@/lib/scroll-chrome";
+import { cn } from "@/lib/utils";
 import { Corners } from "@/components/ui/frame";
 import { AnnouncementBar } from "@/components/announcement-bar";
 import { CommandDialogComponent, type CommandPost } from "@/components/command-dialog";
@@ -16,50 +17,13 @@ import { ModeToggle } from "@/components/mode-toggle";
 import { Navbar } from "@/components/navbar";
 import { WorkAvailabilityBadge } from "@/components/work-availability-badge";
 
-const SCROLL_OFFSET = 200;
 // Past this many pixels the desktop header condenses into a floating card.
 const CONDENSE_AT = 8;
 
-function subscribeToScroll(onChange: () => void) {
-  window.addEventListener("scroll", onChange, { passive: true });
-  return () => window.removeEventListener("scroll", onChange);
-}
-
-// True once the page has scrolled; re-renders only when that flips, not on every scroll event.
-const useScrolled = () =>
-  useSyncExternalStore(
-    subscribeToScroll,
-    () => window.scrollY > CONDENSE_AT,
-    () => false
-  );
-
 export function Navigation({ commandPosts }: { commandPosts: CommandPost[] }) {
-  const [prevScrollPos, setPrevScrollPos] = useState(0);
-  const [visible, setVisible] = useState(true);
-  const scrolled = useScrolled();
+  const visible = useScrollChromeVisible();
+  const scrolled = useScrolledPast(CONDENSE_AT);
   const showsProgress = usePathname().startsWith("/posts/");
-
-  const handleScroll = useCallback(
-    () =>
-      debounce(() => {
-        const currentScrollPos = window.scrollY;
-
-        if ((prevScrollPos > currentScrollPos && prevScrollPos - currentScrollPos > 70) || currentScrollPos < 10) {
-          setVisible(true);
-        } else {
-          setVisible(false);
-        }
-
-        setPrevScrollPos(currentScrollPos);
-      }, 100),
-    [prevScrollPos, setPrevScrollPos, setVisible]
-  );
-
-  useEffect(() => {
-    window.addEventListener("scroll", handleScroll);
-
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, [prevScrollPos, visible, handleScroll]);
 
   return (
     <>
@@ -78,6 +42,7 @@ export function Navigation({ commandPosts }: { commandPosts: CommandPost[] }) {
           and the condensed bar's blur would stop seeing the page behind it. */}
       <header
         data-site-header
+        onFocusCapture={showScrollChrome}
         className={cn(
           // Phones: a pill at the bottom that slides away while scrolling down. It moves with a
           // transform, not `bottom`, so hiding and showing it never shifts the layout.
@@ -111,7 +76,7 @@ export function Navigation({ commandPosts }: { commandPosts: CommandPost[] }) {
               scrolled ? "opacity-100" : "opacity-0"
             )}
           >
-            <Corners className="text-accent-foreground" />
+            <Corners className="text-glow" />
           </span>
           {showsProgress && <span aria-hidden className="header-progress" />}
           {/* Phones: the pill's own padding is the inset, so the container drops its gutter, and the
@@ -145,7 +110,7 @@ export function Navigation({ commandPosts }: { commandPosts: CommandPost[] }) {
             </div>
             <div className="order-2 flex w-full items-center gap-2 sm:order-3 sm:w-fit">
               <CommandDialogComponent posts={commandPosts} />
-              <ModeToggle />
+              <ModeToggle className="rounded-sm max-sm:hidden" />
             </div>
           </div>
         </div>

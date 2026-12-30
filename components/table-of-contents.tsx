@@ -4,55 +4,62 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { PostHeading } from "@/types";
 
+import { subscribeToScroll } from "@/lib/scroll";
 import { cn } from "@/lib/utils";
 
-interface TocProps {
+// Pixels from the top of the viewport.
+const READING_LINE = 128;
+
+type TableOfContentsProps = {
   chapters: PostHeading[];
-}
+};
 
-export function TableOfContents({ chapters }: TocProps) {
-  const [activeSlug, setActiveSlug] = useState<string>("");
+export function TableOfContents({ chapters }: TableOfContentsProps) {
+  const [activeSlug, setActiveSlug] = useState("");
 
+  // The active section is the last heading at or above the reading line. A heading reached
+  // from a link stops at its scroll margin (6rem), just above that line.
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries: any) => {
-        entries.forEach((entry: any) => {
-          if (entry?.isIntersecting) {
-            setActiveSlug(entry.target.id);
-          }
-        });
-      },
-      {
-        rootMargin: "-30% 0px",
-      }
-    );
+    const headings = chapters
+      .map((chapter) => document.getElementById(chapter.slug))
+      .filter((element): element is HTMLElement => element !== null);
+    let frame = 0;
 
-    chapters.forEach((chapter) => {
-      const element = document.getElementById(chapter.slug);
-      if (element) {
-        observer.observe(element);
-      }
-    });
+    const update = () => {
+      frame = 0;
+      const active = headings.findLast((heading) => heading.getBoundingClientRect().top <= READING_LINE);
+      setActiveSlug(active?.id ?? "");
+    };
+    const schedule = () => {
+      frame ||= requestAnimationFrame(update);
+    };
 
-    return () => observer.disconnect();
+    schedule();
+    const unsubscribeFromScroll = subscribeToScroll(schedule);
+    window.addEventListener("resize", schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      unsubscribeFromScroll();
+      window.removeEventListener("resize", schedule);
+    };
   }, [chapters]);
 
   return (
     <nav aria-label="Table of contents">
       <ol className="list-none space-y-0.5 border-l border-foreground/10 text-sm">
-        {chapters.map((heading: PostHeading) => (
-          <li key={heading.slug} className="list-none">
+        {chapters.map(({ slug, text, heading: level }) => (
+          <li key={slug} className="list-none">
             <Link
-              href={`#${heading.slug}`}
-              aria-current={activeSlug === heading.slug ? "location" : undefined}
+              href={`#${slug}`}
+              aria-current={activeSlug === slug ? "location" : undefined}
               className={cn(
                 "-ml-px block border-l-2 border-transparent py-1 pr-2 pl-3 leading-snug text-muted-foreground transition-colors hover:text-foreground",
-                heading.heading === 3 && "pl-6",
-                heading.heading >= 4 && "pl-9",
-                activeSlug === heading.slug && "border-accent-foreground font-medium text-foreground"
+                level === 3 && "pl-6",
+                level >= 4 && "pl-9",
+                activeSlug === slug && "border-accent-foreground font-medium text-foreground"
               )}
             >
-              {heading.text.replace(/`/g, "")}
+              {text.replace(/`/g, "")}
             </Link>
           </li>
         ))}

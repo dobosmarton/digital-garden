@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { ModeToggleRow } from "@/components/mode-toggle";
 
 export function MobileNav() {
   const [open, setOpen] = React.useState(false);
@@ -28,15 +29,15 @@ export function MobileNav() {
         </Button>
       </SheetTrigger>
       <SheetContent side="bottom" className="pr-0">
-        <MobileLink href="/" className="flex items-center" onOpenChange={setOpen} aria-label="Go to Home">
+        <MobileLink href="/" onOpenChange={setOpen} aria-label="Go to Home">
           <span className="font-bold">{siteMetadata.title.default}</span>
         </MobileLink>
-        <ScrollArea className="my-4 max-h-96 overflow-y-scroll pb-10">
-          <div className="flex flex-col space-y-3">
+        <ScrollArea className="my-2 max-h-96 overflow-y-auto">
+          <div className="flex flex-col">
             {navigationLinks?.map((item) =>
               item.content ? (
-                <div className="order-1 flex flex-col space-y-3" key={item.title.trim()}>
-                  <p className="font-bold">{item.title}</p>
+                <div className="order-1 flex flex-col" key={item.title.trim()}>
+                  <p className="flex min-h-11 items-center font-bold">{item.title}</p>
                   {item.content.map((subItem) => (
                     <MobileLink key={subItem.href} href={subItem.href} onOpenChange={setOpen}>
                       {subItem.title}
@@ -51,10 +52,16 @@ export function MobileNav() {
             )}
           </div>
         </ScrollArea>
+        <div className="pr-6 pb-4">
+          <ModeToggleRow />
+        </div>
       </SheetContent>
     </Sheet>
   );
 }
+
+// Rows tall enough to tap comfortably (44px).
+const linkClass = "flex min-h-11 items-center";
 
 function MobileLink({ href, onOpenChange, className, children, ...props }: MobileLinkProps) {
   const pathname = usePathname();
@@ -67,7 +74,7 @@ function MobileLink({ href, onOpenChange, className, children, ...props }: Mobil
         }}
         target="_blank"
         rel="noopener noreferrer"
-        className={cn(className)}
+        className={cn(linkClass, className)}
         {...props}
       >
         {children}
@@ -81,6 +88,7 @@ function MobileLink({ href, onOpenChange, className, children, ...props }: Mobil
         onOpenChange?.(false);
       }}
       className={cn(
+        linkClass,
         className,
         href.toString() !== "/" &&
           pathname.substring(2).startsWith(href.toString().substring(2)) &&

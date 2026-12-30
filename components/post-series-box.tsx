@@ -1,22 +1,43 @@
-import { PostSeries } from "@/types";
+import type { PostSeries, SeriesItem } from "@/types";
 
 import { cn } from "@/lib/utils";
-import { ArtifactFrame } from "@/components/ui/artifact-frame";
 import { cellClass, CellHeader } from "@/components/ui/frame";
 import { SeriesLanding, SeriesLink } from "@/components/series-nav";
 
-export type Props = {
+type PostSeriesBoxProps = {
   data: PostSeries;
 };
 
 const partNumber = (index: number) => String(index + 1).padStart(2, "0");
 
-// The series card in the same detector frame as post artifacts; the series name sits in the
-// bracketed label underneath. Moving between parts keeps the box in place and slides the
-// current-part marker (see series-nav.tsx); both carry view-transition names for that.
-export const PostSeriesBox = ({ data }: Props) => {
-  const currentIndex = data.posts.findIndex((post) => post.isCurrent) + 1;
-  const currentSlug = data.posts[currentIndex - 1]?.slug ?? "";
+// The current part is plain text, a published one links to its post, a draft is only announced.
+function PartTitle({ part }: { part: SeriesItem }) {
+  if (part.isCurrent) {
+    return (
+      <span aria-current="page" className="relative font-medium text-foreground">
+        {part.title}
+      </span>
+    );
+  }
+  if (part.status === "published") {
+    return (
+      <SeriesLink
+        href={`/posts/${part.slug}`}
+        className="relative text-muted-foreground transition-colors hover:text-accent-foreground"
+      >
+        {part.title}
+      </SeriesLink>
+    );
+  }
+  return <span className="relative text-muted-foreground/70">{part.title}</span>;
+}
+
+// The series card: a cell with the series name in its header. Moving between parts keeps the box
+// in place and slides the current-part marker (see series-nav.tsx); both carry view-transition
+// names for that.
+export const PostSeriesBox = ({ data }: PostSeriesBoxProps) => {
+  const currentIndex = data.posts.findIndex((part) => part.isCurrent);
+  const currentSlug = data.posts[currentIndex]?.slug ?? "";
 
   return (
     <aside
@@ -26,47 +47,31 @@ export const PostSeriesBox = ({ data }: Props) => {
       style={{ viewTransitionName: "series-box" }}
     >
       <SeriesLanding slug={currentSlug} />
-      <ArtifactFrame label={data.title} meta={`${data.posts.length} parts`}>
-        <div className={cellClass}>
-          <CellHeader label="Series" aside={`Part ${currentIndex} of ${data.posts.length}`} />
-          <ol className="space-y-1 px-2 py-3">
-            {data.posts.map((p, i) => (
-              <li key={p.slug} className="relative flex items-baseline gap-3 rounded-md px-2 py-1.5 text-sm">
-                {p.isCurrent && (
-                  <span
-                    aria-hidden
-                    className="absolute inset-0 rounded-md bg-accent-foreground/[0.07] shadow-[inset_2px_0_0_hsl(var(--accent-foreground))]"
-                    style={{ viewTransitionName: "series-active" }}
-                  />
-                )}
+      <div className={cellClass}>
+        <CellHeader label={data.title} aside={`Part ${currentIndex + 1} of ${data.posts.length}`} />
+        <ol className="space-y-1 px-2 py-3">
+          {data.posts.map((part, index) => (
+            <li key={part.slug} className="relative flex items-baseline gap-3 rounded-md px-2 py-1.5 text-sm">
+              {part.isCurrent && (
                 <span
-                  className={cn(
-                    "relative font-mono text-[11px] tabular-nums",
-                    // The accent blue is too light for 11px text on the tinted row; the marker bar carries the accent.
-                    p.isCurrent ? "text-foreground" : "text-muted-foreground"
-                  )}
-                >
-                  {partNumber(i)}
-                </span>
-                {p.isCurrent ? (
-                  <span aria-current="page" className="relative font-medium text-foreground">
-                    {p.title}
-                  </span>
-                ) : p.status === "published" ? (
-                  <SeriesLink
-                    href={`/posts/${p.slug}`}
-                    className="relative text-muted-foreground transition-colors hover:text-accent-foreground"
-                  >
-                    {p.title}
-                  </SeriesLink>
-                ) : (
-                  <span className="relative text-muted-foreground/70">{p.title}</span>
+                  aria-hidden
+                  className="absolute inset-0 rounded-r-md bg-accent-foreground/[0.07] shadow-[inset_2px_0_0_hsl(var(--accent-foreground))]"
+                  style={{ viewTransitionName: "series-active" }}
+                />
+              )}
+              <span
+                className={cn(
+                  "relative font-mono text-[11px] tabular-nums",
+                  part.isCurrent ? "text-foreground" : "text-muted-foreground"
                 )}
-              </li>
-            ))}
-          </ol>
-        </div>
-      </ArtifactFrame>
+              >
+                {partNumber(index)}
+              </span>
+              <PartTitle part={part} />
+            </li>
+          ))}
+        </ol>
+      </div>
     </aside>
   );
 };

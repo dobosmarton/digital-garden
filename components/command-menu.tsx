@@ -23,7 +23,7 @@ import type { CommandPost } from "@/components/command-dialog";
 
 const SOCIAL_LABELS: Record<string, string> = {
   x: "X (formerly Twitter)",
-  github: "Github",
+  github: "GitHub",
 };
 
 const socialCommands = defaultAuthor.socialProfiles

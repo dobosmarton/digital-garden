@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 // The site's shared visual language: hairline cells with header and footer strips,
 // mono [ BRACKET ] labels, "+" registration marks, and one accent (the link blue).
 
-const monoLabel = "font-mono text-[11px] tracking-wider text-muted-foreground uppercase";
+export const monoLabel = "font-mono text-[11px] tracking-wider text-muted-foreground uppercase";
 
 export const cellClass = "overflow-hidden rounded-lg border border-foreground/10 bg-card";
 export const cellHoverClass = "transition-shadow duration-300 hover:shadow-[0_12px_32px_-16px_rgb(0_0_0/0.25)]";

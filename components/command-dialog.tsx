@@ -40,7 +40,7 @@ export function CommandDialogComponent({ posts, ...props }: Props) {
     <>
       <Button
         variant="ghost"
-        className="relative h-9 w-full justify-start rounded-md border border-foreground/10 bg-card text-sm font-normal text-muted-foreground hover:bg-card hover:text-foreground sm:pr-12 md:w-32 lg:w-64"
+        className="relative h-9 w-full justify-start rounded-sm border border-foreground/10 bg-card text-sm font-normal text-muted-foreground hover:bg-card hover:text-foreground sm:pr-12 md:w-32 lg:w-64"
         onClick={showMenu}
         onPointerEnter={loadCommandMenu}
         onFocus={loadCommandMenu}

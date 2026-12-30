@@ -23,7 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default function TagsPage() {
   const posts = allPosts.filter((post) => post.status === "published");
 
-  const tags: Record<string, number> = getTagsWithCount(posts);
+  const tags = getTagsWithCount(posts);
 
   if (!tags || Object.keys(tags).length === 0) {
     notFound();
