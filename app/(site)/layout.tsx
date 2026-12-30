@@ -1,6 +1,5 @@
-import { allPosts } from "contentlayer/generated";
-
 import siteMetadata from "@/lib/metadata";
+import { publishedPosts } from "@/lib/posts";
 import { cn, sortPosts } from "@/lib/utils";
 import Footer from "@/components/footer";
 import { Navigation } from "@/components/navigation";
@@ -11,7 +10,7 @@ interface RootLayoutProps {
 }
 
 export default function RootLayout({ children }: RootLayoutProps) {
-  const commandPosts = sortPosts(allPosts.filter((post) => post.status === "published")).map((post) => ({
+  const commandPosts = sortPosts(publishedPosts).map((post) => ({
     slug: post.slug,
     title: post.title,
     tags: post.tags,

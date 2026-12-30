@@ -1,7 +1,7 @@
-import { allPosts } from "contentlayer/generated";
 import RSS from "rss";
 
 import siteMetadata, { BASE_URL, defaultAuthor } from "@/lib/metadata";
+import { publishedPosts } from "@/lib/posts";
 
 // GET route handlers are dynamic by default since Next.js 15; the feed only changes on deploy.
 export const dynamic = "force-static";
@@ -17,19 +17,17 @@ export async function GET(request: Request) {
     pubDate: new Date(),
   });
 
-  allPosts
-    .filter((post) => post.status === "published")
-    .map((post) => {
-      feed.item({
-        title: post.title,
-        guid: `${BASE_URL}/posts/${post.slug}`,
-        url: `${BASE_URL}/posts/${post.slug}`,
-        date: post.lastUpdatedDate as string,
-        description: post.description || "",
-        author: defaultAuthor.name,
-        categories: post?.tags?.map((tag) => tag) || [],
-      });
+  publishedPosts.forEach((post) => {
+    feed.item({
+      title: post.title,
+      guid: `${BASE_URL}/posts/${post.slug}`,
+      url: `${BASE_URL}/posts/${post.slug}`,
+      date: post.lastUpdatedDate as string,
+      description: post.description || "",
+      author: defaultAuthor.name,
+      categories: post?.tags?.map((tag) => tag) || [],
     });
+  });
 
   return new Response(feed.xml({ indent: true }), {
     headers: {

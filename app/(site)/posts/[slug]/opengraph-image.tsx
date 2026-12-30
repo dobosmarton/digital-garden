@@ -1,9 +1,9 @@
 import { notFound } from "next/navigation";
 import { ImageResponse } from "next/og";
-import { allPosts } from "contentlayer/generated";
 import { format, parseISO } from "date-fns";
 
 import { defaultAuthor } from "@/lib/metadata";
+import { findPublishedPost } from "@/lib/posts";
 
 export const alt = `Article by ${defaultAuthor.name}`;
 export const size = {
@@ -16,7 +16,7 @@ export const contentType = "image/png";
 // Image generation
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const post = allPosts.find((post) => post.slug === slug);
+  const post = findPublishedPost(slug);
 
   if (!post) {
     notFound();

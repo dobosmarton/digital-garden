@@ -1,7 +1,7 @@
 import { Metadata } from "next";
-import { allPosts } from "contentlayer/generated";
 
 import { defaultAuthor } from "@/lib/metadata";
+import { publishedPosts } from "@/lib/posts";
 import { sortPosts } from "@/lib/utils";
 import { PageHeader } from "@/components/ui/frame";
 import { PostList } from "@/components/post-list";
@@ -14,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function Blog() {
-  const posts = sortPosts(allPosts.filter((post) => post.status === "published"));
+  const posts = sortPosts(publishedPosts);
 
   return (
     <div className="container max-w-6xl pt-6 pb-10">

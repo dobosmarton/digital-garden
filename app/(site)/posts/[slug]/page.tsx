@@ -6,6 +6,7 @@ import { allPosts, type Post } from "contentlayer/generated";
 import { ArrowLeft } from "lucide-react";
 
 import { BASE_URL, defaultAuthor } from "@/lib/metadata";
+import { findPublishedPost, publishedPosts } from "@/lib/posts";
 import { blogPostingJsonLd, breadcrumbJsonLd, postUrl, twitterHandle } from "@/lib/seo";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { BracketLabel } from "@/components/ui/frame";
@@ -25,9 +26,8 @@ interface PostProps {
   params: Promise<Params>;
 }
 
-const findPost = (slug: string) => allPosts.find((post) => post.slug === slug);
-
-// The post's series with all of its parts in order, for the series box.
+// The post's series with all of its parts in order, for the series box. Draft parts are
+// included: the box announces them by title, without a link.
 function getSeries({ slug, series }: Post): PostSeries | undefined {
   if (!series) return undefined;
 
@@ -46,7 +46,7 @@ function getSeries({ slug, series }: Post): PostSeries | undefined {
 
 export async function generateMetadata(props: PostProps): Promise<Metadata> {
   const { slug } = await props.params;
-  const post = findPost(slug);
+  const post = findPublishedPost(slug);
 
   if (!post) {
     return {};
@@ -90,16 +90,16 @@ export async function generateMetadata(props: PostProps): Promise<Metadata> {
 }
 
 export async function generateStaticParams(): Promise<Params[]> {
-  return allPosts.map((post) => ({
+  return publishedPosts.map((post) => ({
     slug: post.slug,
   }));
 }
 
 export default async function PostPage(props: PostProps) {
   const { slug } = await props.params;
-  const post = findPost(slug);
+  const post = findPublishedPost(slug);
 
-  if (!post || (process.env.NODE_ENV === "development" && post.status !== "published")) {
+  if (!post) {
     notFound();
   }
 

@@ -1,9 +1,9 @@
 import { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { allPosts } from "contentlayer/generated";
 
 import siteMetadata, { BASE_URL } from "@/lib/metadata";
+import { publishedPosts } from "@/lib/posts";
 import { getTagsWithCount } from "@/lib/utils";
 import { PageHeader } from "@/components/ui/frame";
 
@@ -21,9 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function TagsPage() {
-  const posts = allPosts.filter((post) => post.status === "published");
-
-  const tags = getTagsWithCount(posts);
+  const tags = getTagsWithCount(publishedPosts);
 
   if (!tags || Object.keys(tags).length === 0) {
     notFound();

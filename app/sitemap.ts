@@ -1,17 +1,17 @@
 import { MetadataRoute } from "next";
-import { allPages, allPosts } from "contentlayer/generated";
+import { allPages } from "contentlayer/generated";
 
 import { tagOptions } from "@/lib/content-definitions/post";
 import { BASE_URL } from "@/lib/metadata";
+import { publishedPosts } from "@/lib/posts";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
-  const loadedPosts = allPosts.filter((post) => post.status === "published");
   const tags = tagOptions.map((tag) => ({
     url: `${BASE_URL}/tags/${tag}`,
     lastModified: now,
   }));
-  const posts = loadedPosts.map((post) => ({
+  const posts = publishedPosts.map((post) => ({
     url: `${BASE_URL}/posts/${post.slug}`,
     lastModified: post.lastUpdatedDate || post.publishedDate,
   }));

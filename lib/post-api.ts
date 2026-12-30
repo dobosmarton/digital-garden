@@ -3,9 +3,10 @@
 
 import "server-only";
 
-import { allPosts, type Post } from "contentlayer/generated";
+import type { Post } from "contentlayer/generated";
 import GithubSlugger from "github-slugger";
 
+import { publishedPosts } from "@/lib/posts";
 import { postUrl } from "@/lib/seo";
 import { sortPosts } from "@/lib/utils";
 
@@ -16,7 +17,7 @@ const PART_SIZE = 4_000;
 const FENCE = /^\s*(```|~~~)/;
 const HEADING = /^(#{2,3})\s+(.+?)\s*#*$/;
 
-export const getPublishedPosts = () => sortPosts(allPosts.filter((post) => post.status === "published"));
+export const getPublishedPosts = () => sortPosts(publishedPosts);
 
 export function toPostSummary(post: Post) {
   return {

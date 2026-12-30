@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { allPosts, Post } from "contentlayer/generated";
 
+import { publishedPosts } from "@/lib/posts";
 import { cn } from "@/lib/utils";
 import { cellClass, CellFooter, cellHoverClass, SectionLabel } from "@/components/ui/frame";
 
@@ -15,8 +15,8 @@ const scoreRelatedness = (a: string[] = [], b: string[] = []) => a.filter((tag) 
 export const RelatedPosts = ({ currentSlug, tags = [], limit = 3 }: RelatedPostsProps) => {
   if (tags.length === 0) return null;
 
-  const candidates = allPosts
-    .filter((post): post is Post => post.status === "published" && post.slug !== currentSlug)
+  const candidates = publishedPosts
+    .filter((post) => post.slug !== currentSlug)
     .map((post) => ({ post, score: scoreRelatedness(tags, post.tags ?? []) }))
     .filter((entry) => entry.score > 0)
     .sort((a, b) => {
